@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-ivory: var(--ivory);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-black: var(--primary);
+  --font-heading: var(--font-playfair);
+  --font-body: var(--font-inter);
+  --font-serif: var(--font-playfair);
+  --font-sans: var(--font-inter);
+}
+
+:root {
+  --primary: #050505;
+  --secondary: #d4af37;
+  --accent: #f5c451;
+  --ivory: #f5f0e5;
+  --text: #ffffff;
+  --muted: #b8b0a0;
+  --background: var(--primary);
+  --surface: #111111;
+  --border: rgb(212 175 55 / 28%);
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--text);
+  font-family: var(--font-inter), sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-playfair), serif;
+}
+
+.theme-page {
+  background-color: var(--background);
+  color: var(--text);
+}
+
+.theme-surface {
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.theme-ivory {
+  background-color: var(--ivory);
+  color: var(--primary);
+}
