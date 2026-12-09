@@ -20,7 +20,7 @@ const galleryLinks = [
 export default function Navbar({
   activePage = "home",
 }: {
-  activePage?: "home" | "about";
+  activePage?: "home" | "about" | "services";
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -88,7 +88,7 @@ export default function Navbar({
           <div className="site-nav__dropdown">
             <button
               aria-expanded={servicesOpen}
-              className="site-nav__link site-nav__dropdown-toggle"
+              className={`site-nav__link site-nav__dropdown-toggle${activePage === "services" ? " site-nav__link--active" : ""}`}
               onClick={() => setServicesOpen((open) => !open)}
               type="button"
             >

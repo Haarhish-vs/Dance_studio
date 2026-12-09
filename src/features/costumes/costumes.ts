@@ -1,0 +1,235 @@
+import "server-only";
+
+import {
+  isCostumeCollectionType,
+  parseCostumeCustomFields,
+  type CostumeAdminData,
+  type CostumeCategory,
+  type CostumeCollectionData,
+  type CostumeCollectionType,
+  type CostumeEnquiry,
+  type CostumeImage,
+  type CostumeItem,
+} from "@/features/costumes/data";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { executeSupabaseQuery } from "@/lib/supabase/query";
+import type { Database } from "@/types/database.types";
+
+type CategoryRow = Database["public"]["Tables"]["costume_categories"]["Row"];
+type CostumeRow = Database["public"]["Tables"]["costumes"]["Row"];
+type ImageRow = Database["public"]["Tables"]["costume_images"]["Row"];
+type EnquiryRow = Database["public"]["Tables"]["costume_enquiries"]["Row"];
+
+const CATEGORY_COLUMNS =
+  "id, name, slug, description, image_url, cloudinary_public_id, collection_type, is_active, sort_order";
+const COSTUME_COLUMNS =
+  "id, category_id, name, slug, description, age_group, gender, availability_status, cover_image_url, cloudinary_public_id, custom_fields, is_featured, is_published, sort_order";
+const IMAGE_COLUMNS =
+  "id, costume_id, image_url, cloudinary_public_id, alt_text, is_primary, sort_order";
+const ENQUIRY_COLUMNS =
+  "id, costume_id, customer_name, age, gender, phone_number, rental_start_date, rental_end_date, event_type, requirements, status, admin_notes, created_at";
+
+function mapCategory(row: CategoryRow): CostumeCategory {
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    description: row.description,
+    image_url: row.image_url,
+    cloudinary_public_id: row.cloudinary_public_id,
+    collection_type: isCostumeCollectionType(row.collection_type)
+      ? row.collection_type
+      : null,
+    is_active: row.is_active ?? false,
+    sort_order: row.sort_order ?? 0,
+  };
+}
+
+function mapImage(row: ImageRow): CostumeImage {
+  return {
+    id: row.id,
+    costume_id: row.costume_id,
+    image_url: row.image_url,
+    cloudinary_public_id: row.cloudinary_public_id,
+    alt_text: row.alt_text,
+    is_primary: row.is_primary ?? false,
+    sort_order: row.sort_order ?? 0,
+  };
+}
+
+function mapCostume(
+  row: CostumeRow,
+  category: CostumeCategory,
+  images: CostumeImage[],
+): CostumeItem {
+  return {
+    id: row.id,
+    category_id: row.category_id,
+    category_name: category.name,
+    category_slug: category.slug,
+    collection_type: category.collection_type,
+    name: row.name,
+    slug: row.slug,
+    description: row.description,
+    age_group: row.age_group,
+    gender: row.gender,
+    availability_status: row.availability_status,
+    cover_image_url: row.cover_image_url,
+    cloudinary_public_id: row.cloudinary_public_id,
+    custom_fields: parseCostumeCustomFields(row.custom_fields),
+    is_featured: row.is_featured ?? false,
+    is_published: row.is_published ?? false,
+    sort_order: row.sort_order ?? 0,
+    images,
+  };
+}
+
+async function loadCostumeData(
+  collectionType: CostumeCollectionType | null,
+  includeUnpublished: boolean,
+) {
+  const supabase = createAdminClient();
+  const categoryRows = await executeSupabaseQuery(
+    supabase
+      .from("costume_categories")
+      .select(CATEGORY_COLUMNS)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true }),
+  );
+  if (!categoryRows) {
+    throw new Error("Supabase returned incomplete costume categories.");
+  }
+
+  const allCategories = (categoryRows as CategoryRow[]).map(mapCategory);
+  const categories = allCategories.filter(
+    (category) =>
+      (!collectionType || category.collection_type === collectionType) &&
+      (includeUnpublished || category.is_active),
+  );
+  const categoriesForCosts =
+    collectionType === null
+      ? categories
+      : categories.filter(
+          (category) => category.collection_type === collectionType,
+        );
+  const categoryIds = categoriesForCosts.map((category) => category.id);
+  if (!categoryIds.length) return { categories, costumes: [] as CostumeItem[] };
+
+  const categoryById = new Map(
+    categoriesForCosts.map((category) => [category.id, category]),
+  );
+  const costumeRows = await executeSupabaseQuery(
+    supabase
+      .from("costumes")
+      .select(COSTUME_COLUMNS)
+      .in("category_id", categoryIds)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true }),
+  );
+  if (!costumeRows) {
+    throw new Error("Supabase returned incomplete costumes.");
+  }
+
+  const visibleCostumes = (costumeRows as CostumeRow[]).filter(
+    (costume) => includeUnpublished || costume.is_published === true,
+  );
+  const imageRows = visibleCostumes.length
+    ? await executeSupabaseQuery(
+        supabase
+          .from("costume_images")
+          .select(IMAGE_COLUMNS)
+          .in(
+            "costume_id",
+            visibleCostumes.map((costume) => costume.id),
+          )
+          .order("sort_order", { ascending: true })
+          .order("created_at", { ascending: true }),
+      )
+    : [];
+  if (!imageRows) {
+    throw new Error("Supabase returned incomplete costume images.");
+  }
+
+  const imagesByCostume = new Map<string, CostumeImage[]>();
+  for (const row of imageRows as ImageRow[]) {
+    const images = imagesByCostume.get(row.costume_id) ?? [];
+    images.push(mapImage(row));
+    imagesByCostume.set(row.costume_id, images);
+  }
+
+  const costumes = visibleCostumes.flatMap((row) => {
+    const category = categoryById.get(row.category_id);
+    if (!category) return [];
+    return [
+      mapCostume(row, category, imagesByCostume.get(row.id) ?? []),
+    ];
+  });
+
+  return { categories, costumes };
+}
+
+export async function getCostumeCollectionData(
+  collectionType: CostumeCollectionType,
+): Promise<CostumeCollectionData> {
+  return loadCostumeData(collectionType, false);
+}
+
+export async function getCostumeBySlug(
+  collectionType: CostumeCollectionType,
+  slug: string,
+) {
+  const data = await getCostumeCollectionData(collectionType);
+  return data.costumes.find((costume) => costume.slug === slug) ?? null;
+}
+
+function mapEnquiry(
+  row: EnquiryRow,
+  costume: CostumeItem | undefined,
+): CostumeEnquiry {
+  return {
+    id: row.id,
+    costume_id: row.costume_id,
+    customer_name: row.customer_name,
+    age: row.age,
+    gender: row.gender,
+    phone_number: row.phone_number,
+    rental_start_date: row.rental_start_date,
+    rental_end_date: row.rental_end_date,
+    event_type: row.event_type,
+    requirements: row.requirements,
+    status: row.status,
+    admin_notes: row.admin_notes,
+    created_at: row.created_at,
+    costume_name: costume?.name ?? null,
+    category_name: costume?.category_name ?? null,
+    collection_type: costume?.collection_type ?? null,
+  };
+}
+
+export async function getCostumeAdminData(): Promise<CostumeAdminData> {
+  const supabase = createAdminClient();
+  const { categories, costumes } = await loadCostumeData(null, true);
+  const enquiryRows = await executeSupabaseQuery(
+    supabase
+      .from("costume_enquiries")
+      .select(ENQUIRY_COLUMNS)
+      .order("created_at", { ascending: false }),
+  );
+  if (!enquiryRows) {
+    throw new Error("Supabase returned incomplete costume enquiries.");
+  }
+
+  const costumesById = new Map(
+    costumes.map((costume) => [costume.id, costume]),
+  );
+  return {
+    categories,
+    costumes,
+    enquiries: (enquiryRows as EnquiryRow[]).map((row) =>
+      mapEnquiry(
+        row,
+        row.costume_id ? costumesById.get(row.costume_id) : undefined,
+      ),
+    ),
+  };
+}

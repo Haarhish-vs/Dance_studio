@@ -21,6 +21,18 @@ export default async function AdminDashboardPage() {
         >
           Manage About Us page
         </Link>
+        <Link
+          className="ml-3 mt-8 inline-flex rounded border border-border px-4 py-3 text-accent hover:bg-accent/10"
+          href="/admin/dashboard/services"
+        >
+          Manage services
+        </Link>
+        <Link
+          className="ml-3 mt-8 inline-flex rounded border border-border px-4 py-3 text-accent hover:bg-accent/10"
+          href="/admin/dashboard/costumes"
+        >
+          Manage costume rentals
+        </Link>
         <form action="/api/admin/logout" method="post" className="mt-8">
           <button
             type="submit"

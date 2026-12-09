@@ -8,6 +8,7 @@ export type JsonBodyResult<Schema extends z.ZodType> =
 export async function parseJsonBody<Schema extends z.ZodType>(
   request: Request,
   schema: Schema,
+  options: { includeValidationIssues?: boolean } = {},
 ): Promise<JsonBodyResult<Schema>> {
   let input: unknown;
 
@@ -27,11 +28,19 @@ export async function parseJsonBody<Schema extends z.ZodType>(
   const parsed = schema.safeParse(input);
 
   if (!parsed.success) {
+    const details = options.includeValidationIssues
+      ? ` ${parsed.error.issues
+          .map(
+            (issue) =>
+              `${issue.path.join(".") || "request"}: ${issue.message}`,
+          )
+          .join("; ")}`
+      : "";
     return {
       success: false,
       response: apiErrorResponse(
         "VALIDATION_ERROR",
-        "Request body validation failed.",
+        `Request body validation failed.${details}`,
         400,
       ),
     };
