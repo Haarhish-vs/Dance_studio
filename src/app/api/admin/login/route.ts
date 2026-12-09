@@ -1,38 +1,25 @@
 import { compare } from "bcryptjs";
 import { NextResponse, type NextRequest } from "next/server";
-import { z } from "zod";
 import {
   ADMIN_SESSION_COOKIE,
   ADMIN_SESSION_COOKIE_OPTIONS,
   createAdminSessionToken,
 } from "@/lib/auth/session";
 import { isSameOriginRequest } from "@/lib/auth/origin";
+import { apiErrorResponse } from "@/lib/api/response";
+import { parseJsonBody } from "@/lib/api/parse-json";
 import { requireServerEnv } from "@/lib/env";
-
-const loginSchema = z
-  .object({
-    email: z.string().email().max(254),
-    password: z.string().min(1).max(256),
-  })
-  .strict();
+import { adminLoginSchema } from "@/lib/validation/admin";
 
 export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) {
-    return NextResponse.json({ error: "Request rejected." }, { status: 403 });
+    return apiErrorResponse("FORBIDDEN", "Request rejected.", 403);
   }
 
-  let input: unknown;
-
-  try {
-    input = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-  }
-
-  const parsed = loginSchema.safeParse(input);
+  const parsed = await parseJsonBody(request, adminLoginSchema);
 
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    return parsed.response;
   }
 
   const adminEmail = requireServerEnv("ADMIN_EMAIL").trim().toLowerCase();
@@ -41,9 +28,10 @@ export async function POST(request: NextRequest) {
   const emailMatches = parsed.data.email.trim().toLowerCase() === adminEmail;
 
   if (!emailMatches || !passwordMatches) {
-    return NextResponse.json(
-      { error: "Invalid email or password." },
-      { status: 401 },
+    return apiErrorResponse(
+      "UNAUTHORIZED",
+      "Invalid email or password.",
+      401,
     );
   }
 

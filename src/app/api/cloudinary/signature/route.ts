@@ -2,44 +2,32 @@ import { NextResponse, type NextRequest } from "next/server";
 import { cloudinaryFolders } from "@/config/cloudinary-folders";
 import { isSameOriginRequest } from "@/lib/auth/origin";
 import { getAdminSession } from "@/lib/auth/session";
+import { apiErrorResponse } from "@/lib/api/response";
+import { parseJsonBody } from "@/lib/api/parse-json";
 import { createCloudinaryUploadSignature } from "@/lib/cloudinary/upload";
 import { requireServerEnv } from "@/lib/env";
-
-function isFolderKey(value: unknown): value is keyof typeof cloudinaryFolders {
-  return (
-    typeof value === "string" &&
-    Object.prototype.hasOwnProperty.call(cloudinaryFolders, value)
-  );
-}
+import { cloudinarySignatureRequestSchema } from "@/lib/validation/cloudinary";
 
 export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) {
-    return NextResponse.json({ error: "Request rejected." }, { status: 403 });
+    return apiErrorResponse("FORBIDDEN", "Request rejected.", 403);
   }
 
   if (!(await getAdminSession())) {
-    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+    return apiErrorResponse("UNAUTHORIZED", "Unauthorized.", 401);
   }
 
-  let input: unknown;
+  const parsed = await parseJsonBody(
+    request,
+    cloudinarySignatureRequestSchema,
+  );
 
-  try {
-    input = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-  }
-
-  const folderKey =
-    input && typeof input === "object" && "folder" in input
-      ? input.folder
-      : undefined;
-
-  if (!isFolderKey(folderKey)) {
-    return NextResponse.json({ error: "Invalid folder." }, { status: 400 });
+  if (!parsed.success) {
+    return parsed.response;
   }
 
   const timestamp = Math.floor(Date.now() / 1000);
-  const folder = cloudinaryFolders[folderKey];
+  const folder = cloudinaryFolders[parsed.data.folder];
   const signature = createCloudinaryUploadSignature({ folder, timestamp });
 
   return NextResponse.json({

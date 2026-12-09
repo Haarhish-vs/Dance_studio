@@ -4,10 +4,11 @@ import {
   ADMIN_SESSION_COOKIE_OPTIONS,
 } from "@/lib/auth/session";
 import { isSameOriginRequest } from "@/lib/auth/origin";
+import { apiErrorResponse } from "@/lib/api/response";
 
 export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) {
-    return NextResponse.json({ error: "Request rejected." }, { status: 403 });
+    return apiErrorResponse("FORBIDDEN", "Request rejected.", 403);
   }
 
   const response = NextResponse.redirect(

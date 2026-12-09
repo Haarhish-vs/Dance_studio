@@ -1,0 +1,61 @@
+import { z } from "zod";
+import {
+  ABOUT_LEADERSHIP_ROLES,
+  ABOUT_SECTION_KEYS,
+} from "@/features/about/data";
+
+const imageFields = {
+  image_url: z.string().url().nullable(),
+  cloudinary_public_id: z.string().trim().max(512).nullable(),
+};
+
+const sectionFields = {
+  section_key: z.enum(ABOUT_SECTION_KEYS),
+  title: z.string().trim().min(1).max(160),
+  subtitle: z.string().trim().max(300),
+  description: z.string().trim().max(5000),
+  ...imageFields,
+  is_visible: z.boolean(),
+  sort_order: z.number().int().min(0).max(1000),
+};
+
+const leaderFields = {
+  designation: z.enum(ABOUT_LEADERSHIP_ROLES),
+  full_name: z.string().trim().min(1).max(120),
+  biography: z.string().trim().max(3000),
+  experience: z.string().trim().max(500),
+  ...imageFields,
+  is_active: z.boolean(),
+  sort_order: z.number().int().min(0).max(1000),
+};
+
+export const aboutCreateSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("section"), ...sectionFields }).strict(),
+  z.object({ kind: z.literal("leader"), ...leaderFields }).strict(),
+]);
+
+export const aboutUpdateSchema = z.discriminatedUnion("kind", [
+  z
+    .object({
+      kind: z.literal("section"),
+      id: z.string().uuid(),
+      ...sectionFields,
+    })
+    .strict(),
+  z
+    .object({ kind: z.literal("leader"), id: z.string().uuid(), ...leaderFields })
+    .strict(),
+]);
+
+export const aboutDeleteSchema = z.discriminatedUnion("kind", [
+  z
+    .object({
+      kind: z.literal("section"),
+      id: z.string().uuid(),
+      section_key: z.enum(
+        ABOUT_SECTION_KEYS,
+      ),
+    })
+    .strict(),
+  z.object({ kind: z.literal("leader"), id: z.string().uuid() }).strict(),
+]);
