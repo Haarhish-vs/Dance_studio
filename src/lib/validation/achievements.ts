@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  nullableCloudinaryPublicIdSchema,
+  nullableImageUrlSchema,
+} from "@/lib/validation/common";
 
 const nullableText = (max: number) =>
   z
@@ -25,8 +29,8 @@ const achievementFields = {
   recipient_name: nullableText(200),
   achievement_date: nullableText(40),
   year: z.number().int().min(1900).max(2200).nullable(),
-  cover_image_url: z.string().url().nullable(),
-  cloudinary_public_id: nullableText(512),
+  cover_image_url: nullableImageUrlSchema,
+  cloudinary_public_id: nullableCloudinaryPublicIdSchema,
   is_featured: z.boolean(),
   is_published: z.boolean(),
   sort_order: z.number().int().min(0).max(10000),

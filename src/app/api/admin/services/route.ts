@@ -165,7 +165,9 @@ export async function POST(request: NextRequest) {
   const authorizationError = await authorize(request);
   if (authorizationError) return authorizationError;
 
-  const parsed = await parseJsonBody(request, serviceCreateSchema);
+  const parsed = await parseJsonBody(request, serviceCreateSchema, {
+    includeValidationIssues: true,
+  });
   if (!parsed.success) return parsed.response;
 
   if (hasInvalidImageReference(parsed.data)) {
@@ -194,7 +196,9 @@ export async function PATCH(request: NextRequest) {
   const authorizationError = await authorize(request);
   if (authorizationError) return authorizationError;
 
-  const parsed = await parseJsonBody(request, serviceUpdateSchema);
+  const parsed = await parseJsonBody(request, serviceUpdateSchema, {
+    includeValidationIssues: true,
+  });
   if (!parsed.success) return parsed.response;
 
   if (hasInvalidImageReference(parsed.data)) {
@@ -222,7 +226,9 @@ export async function DELETE(request: NextRequest) {
   const authorizationError = await authorize(request);
   if (authorizationError) return authorizationError;
 
-  const parsed = await parseJsonBody(request, serviceDeleteSchema);
+  const parsed = await parseJsonBody(request, serviceDeleteSchema, {
+    includeValidationIssues: true,
+  });
   if (!parsed.success) return parsed.response;
 
   const supabase = createAdminClient();

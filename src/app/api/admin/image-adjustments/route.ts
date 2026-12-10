@@ -37,7 +37,11 @@ export async function POST(request: NextRequest) {
     return apiErrorResponse("UNAUTHORIZED", "Unauthorized.", 401);
   }
 
-  const parsed = await parseJsonBody(request, imageAdjustmentRequestSchema);
+  const parsed = await parseJsonBody(
+    request,
+    imageAdjustmentRequestSchema,
+    { includeValidationIssues: true },
+  );
   if (!parsed.success) return parsed.response;
 
   const input = parsed.data;

@@ -81,7 +81,9 @@ export async function POST(request: NextRequest) {
   const authorizationError = await authorize(request);
   if (authorizationError) return authorizationError;
 
-  const parsed = await parseJsonBody(request, aboutCreateSchema);
+  const parsed = await parseJsonBody(request, aboutCreateSchema, {
+    includeValidationIssues: true,
+  });
   if (!parsed.success) return parsed.response;
 
   const folder = parsed.data.kind === "section" ? "about" : "leadership";
@@ -113,7 +115,9 @@ export async function PATCH(request: NextRequest) {
   const authorizationError = await authorize(request);
   if (authorizationError) return authorizationError;
 
-  const parsed = await parseJsonBody(request, aboutUpdateSchema);
+  const parsed = await parseJsonBody(request, aboutUpdateSchema, {
+    includeValidationIssues: true,
+  });
   if (!parsed.success) return parsed.response;
 
   const folder = parsed.data.kind === "section" ? "about" : "leadership";
@@ -145,7 +149,9 @@ export async function DELETE(request: NextRequest) {
   const authorizationError = await authorize(request);
   if (authorizationError) return authorizationError;
 
-  const parsed = await parseJsonBody(request, aboutDeleteSchema);
+  const parsed = await parseJsonBody(request, aboutDeleteSchema, {
+    includeValidationIssues: true,
+  });
   if (!parsed.success) return parsed.response;
 
   const supabase = createAdminClient();

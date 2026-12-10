@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { costumeCollections } from "@/features/costumes/data";
+import {
+  nullableCloudinaryPublicIdSchema,
+  nullableImageUrlSchema,
+} from "@/lib/validation/common";
 
 const nullableText = (max: number) =>
   z
@@ -8,8 +12,6 @@ const nullableText = (max: number) =>
     .max(max)
     .transform((value) => value || null);
 
-const nullableImageUrl = z.string().url().nullable();
-const nullablePublicId = z.string().trim().max(512).nullable();
 const order = z.number().int().min(0).max(10000);
 
 const customFieldSchema = z
@@ -25,8 +27,8 @@ const categoryFields = {
   collection_type: z.enum(costumeCollections),
   name: z.string().trim().min(1).max(120),
   description: nullableText(2500),
-  image_url: nullableImageUrl,
-  cloudinary_public_id: nullablePublicId,
+  image_url: nullableImageUrlSchema,
+  cloudinary_public_id: nullableCloudinaryPublicIdSchema,
   is_active: z.boolean(),
   sort_order: order,
 };
@@ -49,8 +51,8 @@ const costumeFields = {
     "maintenance",
     "unavailable",
   ]),
-  cover_image_url: nullableImageUrl,
-  cloudinary_public_id: nullablePublicId,
+  cover_image_url: nullableImageUrlSchema,
+  cloudinary_public_id: nullableCloudinaryPublicIdSchema,
   custom_fields: z.array(customFieldSchema).max(50),
   is_featured: z.boolean(),
   is_published: z.boolean(),

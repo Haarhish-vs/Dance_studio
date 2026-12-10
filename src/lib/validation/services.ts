@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  nullableCloudinaryPublicIdSchema,
+  nullableImageUrlSchema,
+} from "@/lib/validation/common";
 
 const nullableText = (max: number) =>
   z
@@ -6,14 +10,11 @@ const nullableText = (max: number) =>
     .trim()
     .max(max)
     .transform((value) => value || null);
-const nullableImageUrl = z.string().url().nullable();
-const nullablePublicId = z.string().trim().max(512).nullable();
-
 const categoryFields = {
   name: z.string().trim().min(1).max(120),
   description: nullableText(2500),
-  image_url: nullableImageUrl,
-  cloudinary_public_id: nullablePublicId,
+  image_url: nullableImageUrlSchema,
+  cloudinary_public_id: nullableCloudinaryPublicIdSchema,
   is_active: z.boolean(),
   sort_order: z.number().int().min(0).max(1000),
 };
@@ -33,10 +34,10 @@ const serviceFields = {
   learning_details: nullableText(5000),
   feature_highlights: z.array(z.string().trim().min(1).max(120)).max(8),
   benefits: z.array(z.string().trim().min(1).max(300)).max(20),
-  cover_image_url: nullableImageUrl,
-  cloudinary_public_id: nullablePublicId,
-  about_image_url: nullableImageUrl,
-  about_cloudinary_public_id: nullablePublicId,
+  cover_image_url: nullableImageUrlSchema,
+  cloudinary_public_id: nullableCloudinaryPublicIdSchema,
+  about_image_url: nullableImageUrlSchema,
+  about_cloudinary_public_id: nullableCloudinaryPublicIdSchema,
   is_published: z.boolean(),
   sort_order: z.number().int().min(0).max(1000),
 };
@@ -49,8 +50,8 @@ const achievementFields = {
   recipient_name: nullableText(160),
   achievement_date: nullableText(40).nullable(),
   year: z.number().int().min(1900).max(2200).nullable(),
-  cover_image_url: nullableImageUrl,
-  cloudinary_public_id: nullablePublicId,
+  cover_image_url: nullableImageUrlSchema,
+  cloudinary_public_id: nullableCloudinaryPublicIdSchema,
   is_featured: z.boolean(),
   is_published: z.boolean(),
   sort_order: z.number().int().min(0).max(1000),

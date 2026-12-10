@@ -3,10 +3,14 @@ import {
   ABOUT_LEADERSHIP_ROLES,
   ABOUT_SECTION_KEYS,
 } from "@/features/about/data";
+import {
+  nullableCloudinaryPublicIdSchema,
+  nullableImageUrlSchema,
+} from "@/lib/validation/common";
 
 const imageFields = {
-  image_url: z.string().url().nullable(),
-  cloudinary_public_id: z.string().trim().max(512).nullable(),
+  image_url: nullableImageUrlSchema,
+  cloudinary_public_id: nullableCloudinaryPublicIdSchema,
 };
 
 const sectionFields = {

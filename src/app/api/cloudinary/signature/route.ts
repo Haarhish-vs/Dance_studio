@@ -20,6 +20,7 @@ export async function POST(request: NextRequest) {
   const parsed = await parseJsonBody(
     request,
     cloudinarySignatureRequestSchema,
+    { includeValidationIssues: true },
   );
 
   if (!parsed.success) {

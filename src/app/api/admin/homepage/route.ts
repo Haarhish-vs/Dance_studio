@@ -22,7 +22,9 @@ export async function PATCH(request: NextRequest) {
     return apiErrorResponse("UNAUTHORIZED", "Unauthorized.", 401);
   }
 
-  const parsed = await parseJsonBody(request, homepageAdminSchema);
+  const parsed = await parseJsonBody(request, homepageAdminSchema, {
+    includeValidationIssues: true,
+  });
 
   if (!parsed.success) {
     return parsed.response;
@@ -56,7 +58,9 @@ export async function DELETE(request: NextRequest) {
     return apiErrorResponse("UNAUTHORIZED", "Unauthorized.", 401);
   }
 
-  const parsed = await parseJsonBody(request, homepageDeleteRequestSchema);
+  const parsed = await parseJsonBody(request, homepageDeleteRequestSchema, {
+    includeValidationIssues: true,
+  });
 
   if (!parsed.success) {
     return parsed.response;

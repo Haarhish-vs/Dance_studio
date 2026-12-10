@@ -1,8 +1,12 @@
 import { z } from "zod";
 import { CORE_SERVICE_DEFAULTS, LEADERSHIP_ROLES } from "@/features/home/data";
+import {
+  nullableCloudinaryPublicIdSchema,
+  nullableImageUrlSchema,
+} from "@/lib/validation/common";
 
-const imageUrl = z.string().url().nullable();
-const publicId = z.string().max(512).nullable();
+const imageUrl = nullableImageUrlSchema;
+const publicId = nullableCloudinaryPublicIdSchema;
 
 const heroSchema = z
   .object({

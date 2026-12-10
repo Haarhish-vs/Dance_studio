@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  nullableCloudinaryPublicIdSchema,
+  nullableImageUrlSchema,
+} from "@/lib/validation/common";
 
 const nullableText = (max: number) =>
   z
@@ -7,8 +11,6 @@ const nullableText = (max: number) =>
     .max(max)
     .transform((value) => value || null);
 
-const nullableImageUrl = z.string().url().nullable();
-const nullablePublicId = z.string().trim().max(512).nullable();
 const sortOrder = z.number().int().min(0).max(10000);
 
 const heroHighlightSchema = z
@@ -40,8 +42,8 @@ const contentFields = {
   hero_title: z.string().trim().min(1).max(160),
   hero_subtitle: z.string().trim().min(1).max(200),
   hero_description: z.string().trim().max(3000),
-  hero_image_url: nullableImageUrl,
-  hero_cloudinary_public_id: nullablePublicId,
+  hero_image_url: nullableImageUrlSchema,
+  hero_cloudinary_public_id: nullableCloudinaryPublicIdSchema,
   hero_highlights: z.array(heroHighlightSchema).max(8),
   services_heading: z.string().trim().min(1).max(160),
   services_description: z.string().trim().max(1000),
@@ -72,8 +74,8 @@ const serviceFields = {
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   short_description: nullableText(500),
   description: nullableText(5000),
-  cover_image_url: nullableImageUrl,
-  cloudinary_public_id: nullablePublicId,
+  cover_image_url: nullableImageUrlSchema,
+  cloudinary_public_id: nullableCloudinaryPublicIdSchema,
   is_featured: z.boolean(),
   is_published: z.boolean(),
   sort_order: sortOrder,
