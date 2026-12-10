@@ -2,13 +2,19 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Flower2, Music2, Sparkles } from "lucide-react";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 import { serviceHref, type ServiceCategory, type ServiceItem } from "@/features/services/data";
 
 function ServiceCard({ service }: { service: ServiceItem }) {
-  const image =
-    service.images.find((item) => item.is_primary)?.image_url ??
-    service.cover_image_url ??
-    service.images[0]?.image_url;
+  const primaryImage = service.images.find((item) => item.is_primary);
+  const image = service.cover_image_url
+    ? null
+    : primaryImage ?? service.images[0];
+  const imageUrl = primaryImage?.image_url ?? service.cover_image_url ?? service.images[0]?.image_url;
+  const imageAdjustments = primaryImage?.image_adjustments ??
+    (service.cover_image_url ? service.image_adjustments : null) ??
+    service.images[0]?.image_adjustments ??
+    null;
   const Icon = service.slug.includes("music") || service.slug.includes("guitar")
     ? Music2
     : service.slug.includes("dance") || service.slug.includes("bharatham")
@@ -22,8 +28,13 @@ function ServiceCard({ service }: { service: ServiceItem }) {
       href={serviceHref(service.slug)}
     >
       <div className="services-card__image">
-        {image ? (
-          <img alt={service.name} loading="lazy" src={image} />
+        {imageUrl ? (
+          <AdjustedImage
+            adjustments={imageAdjustments ?? image?.image_adjustments}
+            alt={service.name}
+            loading="lazy"
+            src={imageUrl}
+          />
         ) : (
           <div className="services-card__placeholder">
             <Icon aria-hidden="true" size={58} strokeWidth={1} />
@@ -62,7 +73,8 @@ export default function ServiceCategoryPage({
       <main className="services-page">
         <header className="services-hero service-category-hero">
           {category.image_url && (
-            <img
+            <AdjustedImage
+              adjustments={category.image_adjustments}
               alt=""
               aria-hidden="true"
               className="services-hero__background"

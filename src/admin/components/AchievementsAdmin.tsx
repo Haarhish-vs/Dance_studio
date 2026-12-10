@@ -850,6 +850,7 @@ export default function AchievementsAdmin({
                           key={image.clientKey}
                         >
                           <ImageUploader
+                            aspectRatio="3:2"
                             folder="achievements"
                             label={`Photograph ${index + 1}`}
                             onChange={(url, publicId) =>
@@ -860,6 +861,7 @@ export default function AchievementsAdmin({
                                 publicId,
                               )
                             }
+                            placementKey="achievement.gallery"
                             publicId={image.cloudinary_public_id}
                             value={image.image_url}
                           />
@@ -934,11 +936,13 @@ export default function AchievementsAdmin({
                       ))}
                     </div>
                     <ImageUploader
+                      aspectRatio="4:3"
                       folder="achievements"
                       label="Cover photograph"
                       onChange={(url, publicId) =>
                         void saveCover(achievement, url, publicId)
                       }
+                      placementKey="achievement.cover"
                       publicId={achievement.cloudinary_public_id}
                       value={achievement.cover_image_url}
                     />
@@ -953,11 +957,13 @@ export default function AchievementsAdmin({
                       </button>
                     )}
                     <ImageUploader
+                      aspectRatio="3:2"
                       folder="achievements"
                       label="Add photograph"
                       onChange={(url, publicId) =>
                         void addImage(achievement, url, publicId)
                       }
+                      placementKey="achievement.gallery"
                       publicId={null}
                       value={null}
                     />

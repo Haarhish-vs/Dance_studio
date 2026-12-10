@@ -6,6 +6,7 @@ import type {
   AchievementCategory,
   AchievementGalleryPhoto,
 } from "@/features/achievements/data";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 
 export default function AchievementsPhotoGallery({
   categories,
@@ -113,7 +114,12 @@ export default function AchievementsPhotoGallery({
               onClick={() => setActiveIndex(index)}
               type="button"
             >
-              <img alt={photo.alt_text} loading="lazy" src={photo.image_url} />
+              <AdjustedImage
+                adjustments={photo.image_adjustments}
+                alt={photo.alt_text}
+                loading="lazy"
+                src={photo.image_url}
+              />
               <span className="achievement-gallery-photo__caption">
                 {photo.caption || photo.achievement_title}
               </span>
@@ -164,7 +170,11 @@ export default function AchievementsPhotoGallery({
             className="achievement-lightbox__figure"
             onClick={(event) => event.stopPropagation()}
           >
-            <img src={activePhoto.image_url} alt={activePhoto.alt_text} />
+            <AdjustedImage
+              adjustments={activePhoto.image_adjustments}
+              src={activePhoto.image_url}
+              alt={activePhoto.alt_text}
+            />
             <figcaption>
               <strong>{activePhoto.achievement_title}</strong>
               {activePhoto.caption && <span>{activePhoto.caption}</span>}

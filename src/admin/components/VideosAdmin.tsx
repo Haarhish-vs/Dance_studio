@@ -3,6 +3,7 @@
 import { LoaderCircle, Plus, Trash2, Video as VideoIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import ImageUploader from "@/admin/components/ImageUploader";
+import { omitImageAdjustment } from "@/lib/images/adjustment-types";
 import { sendAdminMutation } from "@/admin/components/admin-api";
 import type {
   Video,
@@ -83,6 +84,7 @@ function VideoEditor({
   return (
     <article className="media-admin-item media-admin-item--video">
       <ImageUploader
+        aspectRatio="16:9"
         folder="videos"
         label="YouTube cover / thumbnail"
         onChange={(thumbnailUrl, thumbnailPublicId) =>
@@ -92,6 +94,7 @@ function VideoEditor({
             thumbnail_cloudinary_public_id: thumbnailPublicId,
           }))
         }
+        placementKey="video.thumbnail"
         publicId={draft.thumbnail_cloudinary_public_id}
         value={draft.thumbnail_url}
       />
@@ -519,7 +522,7 @@ export default function VideosAdmin({
   async function saveVideo(video: VideoDraft) {
     const result = await sendAdminMutation("/api/admin/videos", "PATCH", {
       kind: "video",
-      ...video,
+      ...omitImageAdjustment(video),
     });
     const categoryName =
       categories.find((category) => category.id === video.category_id)?.name ??
@@ -770,6 +773,7 @@ export default function VideosAdmin({
                 <form className="media-admin-form" onSubmit={(event) => void createVideo(event)}>
                   <div className="media-admin-video-create-grid">
                     <ImageUploader
+                      aspectRatio="16:9"
                       folder="videos"
                       label="Upload video cover"
                       onChange={(thumbnailUrl, thumbnailPublicId) =>
@@ -779,6 +783,7 @@ export default function VideosAdmin({
                           thumbnail_cloudinary_public_id: thumbnailPublicId,
                         }))
                       }
+                      placementKey="video.thumbnail"
                       publicId={newVideo.thumbnail_cloudinary_public_id}
                       value={newVideo.thumbnail_url}
                     />

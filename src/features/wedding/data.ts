@@ -1,4 +1,5 @@
 import type { Database, Json } from "@/types/database.types";
+import type { ImageAdjustment } from "@/lib/images/adjustment-types";
 
 type ContentRow =
   Database["public"]["Tables"]["wedding_planner_content"]["Row"];
@@ -47,6 +48,7 @@ export type WeddingPlannerContent = Pick<
   hero_highlights: WeddingHeroHighlight[];
   why_items: WeddingWhyItem[];
   section_visibility: WeddingSectionVisibility;
+  hero_image_adjustments?: ImageAdjustment | null;
 };
 
 export type WeddingServiceCategory = Pick<
@@ -69,6 +71,7 @@ export type WeddingServiceImage = Pick<
 > & {
   is_primary: boolean;
   sort_order: number;
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type WeddingService = Pick<
@@ -91,6 +94,7 @@ export type WeddingService = Pick<
   sort_order: number;
   category_name: string | null;
   images: WeddingServiceImage[];
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type WeddingHighlight = Omit<
@@ -108,6 +112,7 @@ export type WeddingHighlight = Omit<
 > & {
   sort_order: number;
   is_published: boolean;
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type WeddingPlannerData = {
@@ -124,6 +129,7 @@ export const DEFAULT_WEDDING_CONTENT: WeddingPlannerContent = {
     "From traditional ceremonies to grand celebrations, we plan, organise and execute memorable weddings with perfection and creativity.",
   hero_image_url: null,
   hero_cloudinary_public_id: null,
+  hero_image_adjustments: null,
   hero_highlights: [
     { label: "Complete Planning", icon: "calendar" },
     { label: "Professional Team", icon: "people" },

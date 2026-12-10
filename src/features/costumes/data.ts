@@ -1,4 +1,5 @@
 import type { Database, Json } from "@/types/database.types";
+import type { ImageAdjustment } from "@/lib/images/adjustment-types";
 
 type CategoryRow = Database["public"]["Tables"]["costume_categories"]["Row"];
 type CostumeRow = Database["public"]["Tables"]["costumes"]["Row"];
@@ -39,6 +40,7 @@ export type CostumeCategory = Pick<
   collection_type: CostumeCollectionType | null;
   is_active: boolean;
   sort_order: number;
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type CostumeImage = Pick<
@@ -53,6 +55,7 @@ export type CostumeImage = Pick<
 > & {
   is_primary: boolean;
   sort_order: number;
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type CostumeItem = Pick<
@@ -79,6 +82,7 @@ export type CostumeItem = Pick<
   is_featured: boolean;
   is_published: boolean;
   sort_order: number;
+  image_adjustments?: ImageAdjustment | null;
   images: CostumeImage[];
 };
 

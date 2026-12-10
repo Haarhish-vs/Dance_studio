@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 import type {
   WeddingHeroHighlight,
   WeddingPlannerData,
@@ -93,7 +94,8 @@ export default function WeddingPlannerPage({
             </div>
             <div className="wedding-hero__visual">
               {content.hero_image_url ? (
-                <img
+                <AdjustedImage
+                  adjustments={content.hero_image_adjustments}
                   alt="Wedding stage arranged by Sri Abinayas"
                   src={content.hero_image_url}
                 />
@@ -123,7 +125,8 @@ export default function WeddingPlannerPage({
                   <article className="wedding-service-card" key={service.id}>
                     <div className="wedding-service-card__image">
                       {service.cover_image_url ? (
-                        <img
+                        <AdjustedImage
+                          adjustments={service.image_adjustments}
                           alt={service.name}
                           loading="lazy"
                           src={service.cover_image_url}

@@ -9,6 +9,8 @@ import type {
 } from "@/features/achievements/data";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { executeSupabaseQuery } from "@/lib/supabase/query";
+import { getImageAdjustmentMap } from "@/lib/images/adjustment-data";
+import { getImageAdjustment } from "@/lib/images/adjustment-types";
 
 type CategoryRow =
   Database["public"]["Tables"]["achievement_categories"]["Row"];
@@ -69,6 +71,16 @@ export async function getAchievementsData(
           .order("created_at", { ascending: true }),
       )
     : [];
+  const adjustmentMap = await getImageAdjustmentMap(supabase, [
+    ...achievements.map((achievement) => ({
+      cloudinaryPublicId: achievement.cloudinary_public_id,
+      placementKey: "achievement.cover" as const,
+    })),
+    ...(imageRows as ImageRow[]).map((image) => ({
+      cloudinaryPublicId: image.cloudinary_public_id,
+      placementKey: "achievement.gallery" as const,
+    })),
+  ]);
   const imagesByAchievement = new Map<string, AchievementImage[]>();
   for (const row of imageRows as ImageRow[]) {
     const images = imagesByAchievement.get(row.achievement_id) ?? [];
@@ -79,6 +91,11 @@ export async function getAchievementsData(
       cloudinary_public_id: row.cloudinary_public_id,
       alt_text: row.alt_text,
       sort_order: row.sort_order ?? 0,
+      image_adjustments: getImageAdjustment(
+        adjustmentMap,
+        row.cloudinary_public_id,
+        "achievement.gallery",
+      ),
     });
     imagesByAchievement.set(row.achievement_id, images);
   }
@@ -105,6 +122,11 @@ export async function getAchievementsData(
         is_featured: row.is_featured ?? false,
         is_published: row.is_published ?? false,
         sort_order: row.sort_order ?? 0,
+        image_adjustments: getImageAdjustment(
+          adjustmentMap,
+          row.cloudinary_public_id,
+          "achievement.cover",
+        ),
         category_name: row.category_id
           ? categoryNameById.get(row.category_id) ?? null
           : null,

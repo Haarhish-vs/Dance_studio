@@ -228,6 +228,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"image_adjustments": {
+                  Row: {
+                    "adjustments": Json,"cloudinary_public_id": string,"created_at": string,"id": string,"original_url": string,"placement_key": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "adjustments"?: Json,"cloudinary_public_id": string,"created_at"?: string,"id"?: string,"original_url": string,"placement_key": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "adjustments"?: Json,"cloudinary_public_id"?: string,"created_at"?: string,"id"?: string,"original_url"?: string,"placement_key"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+
+                  ]
                 },"leadership_profiles": {
                   Row: {
                     "biography": string | null,"cloudinary_public_id": string | null,"created_at": string | null,"designation": string,"experience": string | null,"full_name": string,"id": string,"image_url": string | null,"is_active": boolean | null,"sort_order": number | null,"updated_at": string | null

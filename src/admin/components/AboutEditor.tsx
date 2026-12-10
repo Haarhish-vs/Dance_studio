@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ExternalLink, Plus, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
 import ImageUploader from "@/admin/components/ImageUploader";
+import { omitImageAdjustment } from "@/lib/images/adjustment-types";
 import {
   ABOUT_LEADERSHIP_ROLES,
   ABOUT_SECTION_DEFINITIONS,
@@ -188,7 +189,7 @@ export default function AboutEditor({
 
     try {
       const kind = "section_key" in input ? "section" : "leader";
-      const { id, ...content } = input;
+      const { id, ...content } = omitImageAdjustment(input);
       const response = await fetch("/api/admin/about", {
         method: id ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -479,6 +480,9 @@ export default function AboutEditor({
 
                     <div className="space-y-4">
                       <ImageUploader
+                        aspectRatio={
+                          section.section_key === "about-hero" ? "16:9" : "4:3"
+                        }
                         folder="about"
                         label="Supporting image"
                         onChange={(image_url, cloudinary_public_id) =>
@@ -486,6 +490,11 @@ export default function AboutEditor({
                             image_url,
                             cloudinary_public_id,
                           })
+                        }
+                        placementKey={
+                          section.section_key === "about-hero"
+                            ? "about.hero"
+                            : "about.section"
                         }
                         publicId={section.cloudinary_public_id}
                         value={section.image_url}
@@ -663,6 +672,7 @@ export default function AboutEditor({
                         </div>
                         <div className="space-y-4">
                           <ImageUploader
+                            aspectRatio="3:4"
                             folder="leadership"
                             label="Portrait"
                             onChange={(image_url, cloudinary_public_id) =>
@@ -671,6 +681,7 @@ export default function AboutEditor({
                                 cloudinary_public_id,
                               })
                             }
+                            placementKey="leadership.profile"
                             publicId={leader.cloudinary_public_id}
                             value={leader.image_url}
                           />

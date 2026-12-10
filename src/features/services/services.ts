@@ -2,6 +2,11 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { executeSupabaseQuery } from "@/lib/supabase/query";
+import { getImageAdjustmentMap } from "@/lib/images/adjustment-data";
+import {
+  getImageAdjustment,
+  type ImageAdjustment,
+} from "@/lib/images/adjustment-types";
 import {
   isManagedServiceCategory,
   type ServiceAchievement,
@@ -30,7 +35,10 @@ const ACHIEVEMENT_COLUMNS =
 const ACHIEVEMENT_IMAGE_COLUMNS =
   "id, achievement_id, image_url, cloudinary_public_id, alt_text, sort_order";
 
-function mapCategory(row: CategoryRow): ServiceCategory {
+function mapCategory(
+  row: CategoryRow,
+  imageAdjustments: ImageAdjustment | null,
+): ServiceCategory {
   return {
     id: row.id,
     name: row.name,
@@ -40,10 +48,14 @@ function mapCategory(row: CategoryRow): ServiceCategory {
     cloudinary_public_id: row.cloudinary_public_id,
     is_active: row.is_active ?? false,
     sort_order: row.sort_order ?? 0,
+    image_adjustments: imageAdjustments,
   };
 }
 
-function mapImage(row: ImageRow): ServiceImage {
+function mapImage(
+  row: ImageRow,
+  imageAdjustments: ImageAdjustment | null,
+): ServiceImage {
   return {
     id: row.id,
     service_id: row.service_id,
@@ -52,11 +64,13 @@ function mapImage(row: ImageRow): ServiceImage {
     alt_text: row.alt_text,
     is_primary: row.is_primary ?? false,
     sort_order: row.sort_order ?? 0,
+    image_adjustments: imageAdjustments,
   };
 }
 
 function mapAchievementImage(
   row: AchievementImageRow,
+  imageAdjustments: ImageAdjustment | null,
 ): ServiceAchievement["images"][number] {
   return {
     id: row.id,
@@ -65,12 +79,14 @@ function mapAchievementImage(
     cloudinary_public_id: row.cloudinary_public_id,
     alt_text: row.alt_text,
     sort_order: row.sort_order ?? 0,
+    image_adjustments: imageAdjustments,
   };
 }
 
 function mapAchievement(
   row: AchievementRow,
   images: ServiceAchievement["images"],
+  imageAdjustments: ImageAdjustment | null,
 ): ServiceAchievement {
   return {
     id: row.id,
@@ -87,6 +103,7 @@ function mapAchievement(
     is_published: row.is_published ?? false,
     sort_order: row.sort_order ?? 0,
     images,
+    image_adjustments: imageAdjustments,
   };
 }
 
@@ -96,6 +113,8 @@ function mapService(
   categorySlug: string,
   images: ServiceImage[],
   achievements: ServiceAchievement[],
+  imageAdjustments: ImageAdjustment | null,
+  aboutImageAdjustments: ImageAdjustment | null,
 ): ServiceItem {
   return {
     id: row.id,
@@ -123,6 +142,8 @@ function mapService(
     sort_order: row.sort_order ?? 0,
     images,
     achievements,
+    image_adjustments: imageAdjustments,
+    about_image_adjustments: aboutImageAdjustments,
   };
 }
 
@@ -142,16 +163,15 @@ async function loadServices(
     throw new Error("Supabase returned incomplete service categories.");
   }
 
-  const categories = (categoryRows as CategoryRow[])
+  const rawCategories = (categoryRows as CategoryRow[])
     .filter((category) => isManagedServiceCategory(category.slug))
-    .map(mapCategory)
     .filter((category) => includeUnpublished || category.is_active);
 
-  if (!categories.length) {
+  if (!rawCategories.length) {
     return { categories: [], services: [] };
   }
 
-  const categoryIds = categories.map((category) => category.id);
+  const categoryIds = rawCategories.map((category) => category.id);
   const serviceRows = await executeSupabaseQuery(
     supabase
       .from("services")
@@ -224,10 +244,61 @@ async function loadServices(
     throw new Error("Supabase returned incomplete achievement images.");
   }
 
+  const adjustmentMap = await getImageAdjustmentMap(supabase, [
+    ...rawCategories.map((category) => ({
+      cloudinaryPublicId: category.cloudinary_public_id,
+      placementKey: "service.category" as const,
+    })),
+    ...visibleServices.flatMap((service) => [
+      {
+        cloudinaryPublicId: service.cloudinary_public_id,
+        placementKey: "service.cover" as const,
+      },
+      {
+        cloudinaryPublicId: service.about_cloudinary_public_id,
+        placementKey: "service.about" as const,
+      },
+    ]),
+    ...(imageRows as ImageRow[]).map((image) => ({
+      cloudinaryPublicId: image.cloudinary_public_id,
+      placementKey: "service.gallery" as const,
+    })),
+    ...visibleAchievements.map((achievement) => ({
+      cloudinaryPublicId: achievement.cloudinary_public_id,
+      placementKey: "achievement.cover" as const,
+    })),
+    ...(achievementImageRows as AchievementImageRow[]).map((image) => ({
+      cloudinaryPublicId: image.cloudinary_public_id,
+      placementKey: "achievement.gallery" as const,
+    })),
+  ]);
+  const categories = rawCategories.map((category) =>
+    mapCategory(
+      category,
+      getImageAdjustment(
+        adjustmentMap,
+        category.cloudinary_public_id,
+        "service.category",
+      ),
+    ),
+  );
+  const categoryById = new Map(
+    categories.map((category) => [category.id, category]),
+  );
+
   const imagesByService = new Map<string, ServiceImage[]>();
   for (const row of imageRows as ImageRow[]) {
     const images = imagesByService.get(row.service_id) ?? [];
-    images.push(mapImage(row));
+    images.push(
+      mapImage(
+        row,
+        getImageAdjustment(
+          adjustmentMap,
+          row.cloudinary_public_id,
+          "service.gallery",
+        ),
+      ),
+    );
     imagesByService.set(row.service_id, images);
   }
 
@@ -237,7 +308,16 @@ async function loadServices(
   >();
   for (const row of achievementImageRows as AchievementImageRow[]) {
     const images = achievementImagesByAchievement.get(row.achievement_id) ?? [];
-    images.push(mapAchievementImage(row));
+    images.push(
+      mapAchievementImage(
+        row,
+        getImageAdjustment(
+          adjustmentMap,
+          row.cloudinary_public_id,
+          "achievement.gallery",
+        ),
+      ),
+    );
     achievementImagesByAchievement.set(row.achievement_id, images);
   }
 
@@ -249,21 +329,34 @@ async function loadServices(
       mapAchievement(
         row,
         achievementImagesByAchievement.get(row.id) ?? [],
+        getImageAdjustment(
+          adjustmentMap,
+          row.cloudinary_public_id,
+          "achievement.cover",
+        ),
       ),
     );
     achievementsByService.set(row.service_id, achievements);
   }
 
   const services = visibleServices.map((service) => {
-    const category = categories.find(
-      (item) => item.id === service.category_id,
-    );
+    const category = categoryById.get(service.category_id);
     return mapService(
       service,
       category?.name ?? "Services",
       category?.slug ?? "",
       imagesByService.get(service.id) ?? [],
       achievementsByService.get(service.id) ?? [],
+      getImageAdjustment(
+        adjustmentMap,
+        service.cloudinary_public_id,
+        "service.cover",
+      ),
+      getImageAdjustment(
+        adjustmentMap,
+        service.about_cloudinary_public_id,
+        "service.about",
+      ),
     );
   });
 

@@ -3,21 +3,33 @@
 import { ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
 import { useState } from "react";
 import type { CostumeImage } from "@/features/costumes/data";
+import AdjustedImage from "@/components/shared/AdjustedImage";
+import type { ImageAdjustment } from "@/lib/images/adjustment-types";
 
-type GalleryImage = Pick<CostumeImage, "id" | "image_url" | "alt_text">;
+type GalleryImage = Pick<
+  CostumeImage,
+  "id" | "image_url" | "alt_text" | "image_adjustments"
+>;
 
 export default function CostumeGallery({
   images,
   fallbackImage,
+  fallbackAdjustments,
   costumeName,
 }: {
   images: GalleryImage[];
   fallbackImage: string | null;
+  fallbackAdjustments: ImageAdjustment | null;
   costumeName: string;
 }) {
   const allImages = [
     ...(fallbackImage && !images.some((image) => image.image_url === fallbackImage)
-      ? [{ id: "cover", image_url: fallbackImage, alt_text: costumeName }]
+      ? [{
+          id: "cover",
+          image_url: fallbackImage,
+          alt_text: costumeName,
+          image_adjustments: fallbackAdjustments,
+        }]
       : []),
     ...images,
   ];
@@ -52,7 +64,8 @@ export default function CostumeGallery({
             <ChevronLeft aria-hidden="true" size={20} />
           </button>
         )}
-        <img
+        <AdjustedImage
+          adjustments={currentImage.image_adjustments}
           alt={currentImage.alt_text || costumeName}
           src={currentImage.image_url}
         />
@@ -82,7 +95,11 @@ export default function CostumeGallery({
               onClick={() => setActiveIndex(index)}
               type="button"
             >
-              <img alt="" src={image.image_url} />
+              <AdjustedImage
+                adjustments={image.image_adjustments}
+                alt=""
+                src={image.image_url}
+              />
             </button>
           ))}
         </div>

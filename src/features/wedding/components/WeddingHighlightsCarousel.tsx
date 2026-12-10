@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, Images } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { WeddingHighlight } from "@/features/wedding/data";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 
 export default function WeddingHighlightsCarousel({
   highlights,
@@ -86,7 +87,8 @@ export default function WeddingHighlightsCarousel({
       <div className="wedding-carousel__track">
         {visible.map((highlight) => (
           <figure className="wedding-carousel__item" key={highlight.id}>
-            <img
+            <AdjustedImage
+              adjustments={highlight.image_adjustments}
               alt={highlight.alt_text || highlight.caption || "Wedding highlight"}
               loading="lazy"
               src={highlight.image_url}

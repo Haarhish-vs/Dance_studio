@@ -4,6 +4,7 @@ import { Images, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 import type {
   GalleryCategory,
   GalleryItem,
@@ -34,7 +35,8 @@ function GalleryPhotoCard({
           <Images size={34} strokeWidth={1.4} />
         </span>
       ) : (
-        <img
+        <AdjustedImage
+          adjustments={item.image_adjustments}
           alt={alt}
           className="media-gallery-card__image"
           loading="lazy"
@@ -255,7 +257,8 @@ export default function GalleryPage({
             className="media-lightbox__figure"
             onClick={(event) => event.stopPropagation()}
           >
-            <img
+            <AdjustedImage
+              adjustments={activePhoto.item.image_adjustments}
               alt={
                 activePhoto.item.alt_text ||
                 activePhoto.item.title ||

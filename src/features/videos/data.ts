@@ -4,6 +4,8 @@ import type { Database } from "@/types/database.types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { executeSupabaseQuery } from "@/lib/supabase/query";
 import { extractYouTubeVideoId } from "@/features/videos/youtube";
+import { getImageAdjustmentMap } from "@/lib/images/adjustment-data";
+import { getImageAdjustment, type ImageAdjustment } from "@/lib/images/adjustment-types";
 
 type CategoryRow = Database["public"]["Tables"]["video_categories"]["Row"];
 type VideoRow = Database["public"]["Tables"]["videos"]["Row"];
@@ -36,6 +38,7 @@ export type Video = Pick<
   is_published: boolean;
   sort_order: number;
   category_name: string | null;
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type VideosPageData = {
@@ -79,6 +82,13 @@ export async function getVideosData(
   const categoryById = new Map(
     categories.map((category) => [category.id, category]),
   );
+  const adjustmentMap = await getImageAdjustmentMap(
+    supabase,
+    (videoRows as VideoRow[]).map((video) => ({
+      cloudinaryPublicId: video.thumbnail_cloudinary_public_id,
+      placementKey: "video.thumbnail",
+    })),
+  );
   const videos = (videoRows as VideoRow[])
     .filter((video) => {
       if (includeUnpublished) return true;
@@ -108,6 +118,11 @@ export async function getVideosData(
         category_name: video.category_id
           ? (categoryById.get(video.category_id)?.name ?? null)
           : null,
+        image_adjustments: getImageAdjustment(
+          adjustmentMap,
+          video.thumbnail_cloudinary_public_id,
+          "video.thumbnail",
+        ),
       }),
     );
 

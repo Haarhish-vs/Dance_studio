@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 import {
   costumeAvailabilityStatus,
   type CostumeCollectionType,
@@ -79,7 +80,18 @@ export default function CostumeDetailPage({
         <section className="costume-detail__hero">
           <div className="costume-detail__hero-image">
             {image ? (
-              <img alt={costume.name} src={image} />
+              <AdjustedImage
+                adjustments={
+                  costume.cover_image_url
+                    ? costume.image_adjustments
+                    : costume.images.find((item) => item.is_primary)
+                        ?.image_adjustments ??
+                      costume.images[0]?.image_adjustments ??
+                      null
+                }
+                alt={costume.name}
+                src={image}
+              />
             ) : (
               <div className="costume-detail__placeholder">
                 <Shirt aria-hidden="true" size={64} strokeWidth={1} />
@@ -210,6 +222,7 @@ export default function CostumeDetailPage({
           <CostumeGallery
             costumeName={costume.name}
             fallbackImage={costume.cover_image_url}
+            fallbackAdjustments={costume.image_adjustments ?? null}
             images={costume.images}
           />
         </section>

@@ -3,6 +3,8 @@ import "server-only";
 import type { Database } from "@/types/database.types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { executeSupabaseQuery } from "@/lib/supabase/query";
+import { getImageAdjustmentMap } from "@/lib/images/adjustment-data";
+import { getImageAdjustment, type ImageAdjustment } from "@/lib/images/adjustment-types";
 
 type CategoryRow = Database["public"]["Tables"]["gallery_categories"]["Row"];
 type ItemRow = Database["public"]["Tables"]["gallery_items"]["Row"];
@@ -33,6 +35,7 @@ export type GalleryItem = Pick<
   is_published: boolean;
   sort_order: number;
   category_name: string | null;
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type GalleryPageData = {
@@ -76,6 +79,13 @@ export async function getGalleryData(
   const categoryById = new Map(
     categories.map((category) => [category.id, category]),
   );
+  const adjustmentMap = await getImageAdjustmentMap(
+    supabase,
+    (itemRows as ItemRow[]).map((item) => ({
+      cloudinaryPublicId: item.cloudinary_public_id,
+      placementKey: "gallery.photo",
+    })),
+  );
   const items = (itemRows as ItemRow[])
     .filter(
       (item) =>
@@ -99,6 +109,11 @@ export async function getGalleryData(
         category_name: item.category_id
           ? (categoryById.get(item.category_id)?.name ?? null)
           : null,
+        image_adjustments: getImageAdjustment(
+          adjustmentMap,
+          item.cloudinary_public_id,
+          "gallery.photo",
+        ),
       }),
     );
 

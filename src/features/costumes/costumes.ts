@@ -13,6 +13,11 @@ import {
 } from "@/features/costumes/data";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { executeSupabaseQuery } from "@/lib/supabase/query";
+import { getImageAdjustmentMap } from "@/lib/images/adjustment-data";
+import {
+  getImageAdjustment,
+  type ImageAdjustment,
+} from "@/lib/images/adjustment-types";
 import type { Database } from "@/types/database.types";
 
 type CategoryRow = Database["public"]["Tables"]["costume_categories"]["Row"];
@@ -29,7 +34,10 @@ const IMAGE_COLUMNS =
 const ENQUIRY_COLUMNS =
   "id, costume_id, customer_name, age, gender, phone_number, rental_start_date, rental_end_date, event_type, requirements, status, admin_notes, created_at";
 
-function mapCategory(row: CategoryRow): CostumeCategory {
+function mapCategory(
+  row: CategoryRow,
+  imageAdjustments: ImageAdjustment | null,
+): CostumeCategory {
   return {
     id: row.id,
     name: row.name,
@@ -42,10 +50,14 @@ function mapCategory(row: CategoryRow): CostumeCategory {
       : null,
     is_active: row.is_active ?? false,
     sort_order: row.sort_order ?? 0,
+    image_adjustments: imageAdjustments,
   };
 }
 
-function mapImage(row: ImageRow): CostumeImage {
+function mapImage(
+  row: ImageRow,
+  imageAdjustments: ImageAdjustment | null,
+): CostumeImage {
   return {
     id: row.id,
     costume_id: row.costume_id,
@@ -54,6 +66,7 @@ function mapImage(row: ImageRow): CostumeImage {
     alt_text: row.alt_text,
     is_primary: row.is_primary ?? false,
     sort_order: row.sort_order ?? 0,
+    image_adjustments: imageAdjustments,
   };
 }
 
@@ -61,6 +74,7 @@ function mapCostume(
   row: CostumeRow,
   category: CostumeCategory,
   images: CostumeImage[],
+  imageAdjustments: ImageAdjustment | null,
 ): CostumeItem {
   return {
     id: row.id,
@@ -81,6 +95,7 @@ function mapCostume(
     is_published: row.is_published ?? false,
     sort_order: row.sort_order ?? 0,
     images,
+    image_adjustments: imageAdjustments,
   };
 }
 
@@ -100,7 +115,8 @@ async function loadCostumeData(
     throw new Error("Supabase returned incomplete costume categories.");
   }
 
-  const allCategories = (categoryRows as CategoryRow[]).map(mapCategory);
+  const rawCategories = categoryRows as CategoryRow[];
+  const allCategories = rawCategories.map((category) => mapCategory(category, null));
   const categories = allCategories.filter(
     (category) =>
       (!collectionType || category.collection_type === collectionType) &&
@@ -113,19 +129,16 @@ async function loadCostumeData(
           (category) => category.collection_type === collectionType,
         );
   const categoryIds = categoriesForCosts.map((category) => category.id);
-  if (!categoryIds.length) return { categories, costumes: [] as CostumeItem[] };
-
-  const categoryById = new Map(
-    categoriesForCosts.map((category) => [category.id, category]),
-  );
-  const costumeRows = await executeSupabaseQuery(
-    supabase
-      .from("costumes")
-      .select(COSTUME_COLUMNS)
-      .in("category_id", categoryIds)
-      .order("sort_order", { ascending: true })
-      .order("name", { ascending: true }),
-  );
+  const costumeRows = categoryIds.length
+    ? await executeSupabaseQuery(
+        supabase
+          .from("costumes")
+          .select(COSTUME_COLUMNS)
+          .in("category_id", categoryIds)
+          .order("sort_order", { ascending: true })
+          .order("name", { ascending: true }),
+      )
+    : [];
   if (!costumeRows) {
     throw new Error("Supabase returned incomplete costumes.");
   }
@@ -150,22 +163,73 @@ async function loadCostumeData(
     throw new Error("Supabase returned incomplete costume images.");
   }
 
+  const adjustmentMap = await getImageAdjustmentMap(supabase, [
+    ...categoriesForCosts.map((category) => ({
+      cloudinaryPublicId: category.cloudinary_public_id,
+      placementKey: "costume.category" as const,
+    })),
+    ...visibleCostumes.map((costume) => ({
+      cloudinaryPublicId: costume.cloudinary_public_id,
+      placementKey: "costume.cover" as const,
+    })),
+    ...(imageRows as ImageRow[]).map((image) => ({
+      cloudinaryPublicId: image.cloudinary_public_id,
+      placementKey: "costume.gallery" as const,
+    })),
+  ]);
+  const categoriesWithAdjustments = categoriesForCosts.flatMap((category) => {
+    const row = rawCategories.find((item) => item.id === category.id);
+    return row
+      ? [
+          mapCategory(
+            row,
+            getImageAdjustment(
+              adjustmentMap,
+              category.cloudinary_public_id,
+              "costume.category",
+            ),
+          ),
+        ]
+      : [];
+  });
+  const categoryMapWithAdjustments = new Map(
+    categoriesWithAdjustments.map((category) => [category.id, category]),
+  );
+
   const imagesByCostume = new Map<string, CostumeImage[]>();
   for (const row of imageRows as ImageRow[]) {
     const images = imagesByCostume.get(row.costume_id) ?? [];
-    images.push(mapImage(row));
+    images.push(
+      mapImage(
+        row,
+        getImageAdjustment(
+          adjustmentMap,
+          row.cloudinary_public_id,
+          "costume.gallery",
+        ),
+      ),
+    );
     imagesByCostume.set(row.costume_id, images);
   }
 
   const costumes = visibleCostumes.flatMap((row) => {
-    const category = categoryById.get(row.category_id);
+    const category = categoryMapWithAdjustments.get(row.category_id);
     if (!category) return [];
     return [
-      mapCostume(row, category, imagesByCostume.get(row.id) ?? []),
+      mapCostume(
+        row,
+        category,
+        imagesByCostume.get(row.id) ?? [],
+        getImageAdjustment(
+          adjustmentMap,
+          row.cloudinary_public_id,
+          "costume.cover",
+        ),
+      ),
     ];
   });
 
-  return { categories, costumes };
+  return { categories: categoriesWithAdjustments, costumes };
 }
 
 export async function getCostumeCollectionData(

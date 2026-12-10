@@ -3,13 +3,13 @@
 import { Images, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import ImageUploader from "@/admin/components/ImageUploader";
+import { omitImageAdjustment } from "@/lib/images/adjustment-types";
 import { sendAdminMutation } from "@/admin/components/admin-api";
 import type {
   GalleryCategory,
   GalleryItem,
   GalleryPageData,
 } from "@/features/gallery/data";
-import { uploadImage } from "@/lib/cloudinary/browser-upload";
 
 type GalleryImageDraft = Omit<GalleryItem, "category_name">;
 const UNCATEGORIZED_CATEGORY_ID = "__uncategorized__";
@@ -88,6 +88,7 @@ function GalleryImageEditor({
   return (
     <article className="media-admin-item">
       <ImageUploader
+        aspectRatio="3:2"
         folder="gallery"
         label="Photograph"
         onChange={(imageUrl, cloudinaryPublicId) =>
@@ -97,6 +98,7 @@ function GalleryImageEditor({
             cloudinary_public_id: cloudinaryPublicId,
           }))
         }
+        placementKey="gallery.photo"
         publicId={draft.cloudinary_public_id}
         value={draft.image_url}
       />
@@ -427,26 +429,26 @@ export default function GalleryAdmin({
     }
   }
 
-  async function uploadPhotos(files: FileList | null) {
-    if (!files || files.length === 0) return;
+  async function saveUploadedPhotos(
+    uploads: Array<{ imageUrl: string; publicId: string }>,
+  ) {
+    if (uploads.length === 0) return;
     if (!selectedCategory) {
       setNotice("Create or select a category before uploading photographs.");
       return;
     }
     setUploading(true);
     setNotice("");
-    const selectedFiles = Array.from(files);
     let uploadedCount = 0;
     try {
-      for (const [index, file] of selectedFiles.entries()) {
-        const uploaded = await uploadImage(file, "gallery");
+      for (const [index, uploaded] of uploads.entries()) {
         const sortOrder = categoryItems.length + index;
         const result = await sendAdminMutation("/api/admin/gallery", "POST", {
           kind: "image",
           category_id: selectedCategory.id,
           title: null,
           description: null,
-          image_url: uploaded.secureUrl,
+          image_url: uploaded.imageUrl,
           cloudinary_public_id: uploaded.publicId,
           alt_text: null,
           is_featured: false,
@@ -461,7 +463,7 @@ export default function GalleryAdmin({
           category_id: selectedCategory.id,
           title: null,
           description: null,
-          image_url: uploaded.secureUrl,
+          image_url: uploaded.imageUrl,
           cloudinary_public_id: uploaded.publicId,
           alt_text: null,
           is_featured: false,
@@ -491,7 +493,7 @@ export default function GalleryAdmin({
   async function saveImage(item: GalleryImageDraft) {
     const result = await sendAdminMutation("/api/admin/gallery", "PATCH", {
       kind: "image",
-      ...item,
+      ...omitImageAdjustment(item),
     });
     const categoryName =
       categories.find((category) => category.id === item.category_id)?.name ??
@@ -758,31 +760,31 @@ export default function GalleryAdmin({
                   </button>
                 </div>
               </div>
-              <label className="media-admin-upload">
+              <div className="media-admin-upload">
                 <Images aria-hidden="true" size={20} />
                 <span>
                   <strong>
-                    {uploading ? "Uploading photographs…" : "Upload photographs"}
+                    {uploading ? "Saving photographs…" : "Upload photographs"}
                   </strong>
                   <small>
-                    Select multiple images. New photographs are saved
-                    unpublished.
+                    Select multiple images. Adjust each crop before saving;
+                    new photographs remain unpublished.
                   </small>
                 </span>
                 {uploading && (
                   <LoaderCircle className="animate-spin" size={18} />
                 )}
-                <input
-                  accept="image/*"
-                  disabled={uploading}
+                <ImageUploader
+                  aspectRatio="3:2"
+                  folder="gallery"
+                  label="Choose photographs"
                   multiple
-                  onChange={(event) => {
-                    void uploadPhotos(event.currentTarget.files);
-                    event.currentTarget.value = "";
-                  }}
-                  type="file"
+                  onMultipleChange={(uploads) => void saveUploadedPhotos(uploads)}
+                  placementKey="gallery.photo"
+                  publicId={null}
+                  value={null}
                 />
-              </label>
+              </div>
               {categoryItems.length > 0 ? (
                 <div className="media-admin-items">{imageEditors}</div>
               ) : (

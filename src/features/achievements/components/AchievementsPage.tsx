@@ -8,6 +8,7 @@ import { achievementGalleryPhotos } from "@/features/achievements/data";
 import AchievementsPhotoGallery from "@/features/achievements/components/AchievementsPhotoGallery";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 
 function AchievementCard({ achievement }: { achievement: Achievement }) {
   const image =
@@ -21,7 +22,11 @@ function AchievementCard({ achievement }: { achievement: Achievement }) {
   return (
     <article className="achievement-card">
       {image ? (
-        <img
+        <AdjustedImage
+          adjustments={
+            achievement.images[0]?.image_adjustments ??
+            achievement.image_adjustments
+          }
           alt={achievement.title}
           className="achievement-card__image"
           loading="lazy"
@@ -122,6 +127,11 @@ export default function AchievementsPage({
     data.achievements.find((achievement) => achievement.cover_image_url)
       ?.cover_image_url ??
     null;
+  const heroAdjustment =
+    photos[0]?.image_adjustments ??
+    data.achievements.find((achievement) => achievement.cover_image_url)
+      ?.image_adjustments ??
+    null;
 
   return (
     <>
@@ -144,7 +154,11 @@ export default function AchievementsPage({
           </div>
           <div className="achievements-hero__photo">
             {heroImage ? (
-              <img alt="Sri Abinayas achievement display" src={heroImage} />
+              <AdjustedImage
+                adjustments={heroAdjustment}
+                alt="Sri Abinayas achievement display"
+                src={heroImage}
+              />
             ) : (
               <div className="achievements-hero__placeholder">
                 <Award aria-hidden="true" size={54} strokeWidth={1.2} />

@@ -4,6 +4,7 @@ import { Play, Video as VideoIcon } from "lucide-react";
 import { useState } from "react";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 import type { VideosPageData, Video } from "@/features/videos/data";
 
 function VideoCard({ video }: { video: Video }) {
@@ -19,7 +20,8 @@ function VideoCard({ video }: { video: Video }) {
         target="_blank"
       >
         {video.thumbnail_url && !imageFailed ? (
-          <img
+          <AdjustedImage
+            adjustments={video.image_adjustments}
             alt=""
             className="media-video-card__image"
             loading="lazy"

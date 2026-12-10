@@ -2,6 +2,8 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { executeSupabaseQuery } from "@/lib/supabase/query";
+import { getImageAdjustmentMap } from "@/lib/images/adjustment-data";
+import { getImageAdjustment } from "@/lib/images/adjustment-types";
 import {
   DEFAULT_WEDDING_CONTENT,
   mapWeddingContent,
@@ -84,6 +86,24 @@ export async function getWeddingPlannerData(
           .order("created_at", { ascending: true }),
       )
     : [];
+  const adjustmentMap = await getImageAdjustmentMap(supabase, [
+    {
+      cloudinaryPublicId: contentRow?.hero_cloudinary_public_id ?? null,
+      placementKey: "wedding.hero",
+    },
+    ...services.map((service) => ({
+      cloudinaryPublicId: service.cloudinary_public_id,
+      placementKey: "wedding.service" as const,
+    })),
+    ...(imageRows as ImageRow[]).map((image) => ({
+      cloudinaryPublicId: image.cloudinary_public_id,
+      placementKey: "wedding.gallery" as const,
+    })),
+    ...(allHighlightRows as HighlightRow[]).map((highlight) => ({
+      cloudinaryPublicId: highlight.cloudinary_public_id,
+      placementKey: "wedding.highlight" as const,
+    })),
+  ]);
   const imagesByService = new Map<string, ImageRow[]>();
   for (const image of imageRows as ImageRow[]) {
     const images = imagesByService.get(image.wedding_service_id) ?? [];
@@ -96,7 +116,14 @@ export async function getWeddingPlannerData(
 
   return {
     content: contentRow
-      ? mapWeddingContent(contentRow as ContentRow)
+      ? {
+          ...mapWeddingContent(contentRow as ContentRow),
+          hero_image_adjustments: getImageAdjustment(
+            adjustmentMap,
+            contentRow.hero_cloudinary_public_id,
+            "wedding.hero",
+          ),
+        }
       : DEFAULT_WEDDING_CONTENT,
     categories,
     services: services.map((service) => ({
@@ -114,6 +141,11 @@ export async function getWeddingPlannerData(
       category_name: service.category_id
         ? categoriesById.get(service.category_id) ?? null
         : null,
+      image_adjustments: getImageAdjustment(
+        adjustmentMap,
+        service.cloudinary_public_id,
+        "wedding.service",
+      ),
       images: (imagesByService.get(service.id) ?? []).map((image) => ({
         id: image.id,
         wedding_service_id: image.wedding_service_id,
@@ -122,6 +154,11 @@ export async function getWeddingPlannerData(
         alt_text: image.alt_text,
         is_primary: image.is_primary ?? false,
         sort_order: image.sort_order ?? 0,
+        image_adjustments: getImageAdjustment(
+          adjustmentMap,
+          image.cloudinary_public_id,
+          "wedding.gallery",
+        ),
       })),
     })),
     highlights: (allHighlightRows as HighlightRow[])
@@ -134,6 +171,11 @@ export async function getWeddingPlannerData(
         caption: highlight.caption,
         sort_order: highlight.sort_order,
         is_published: highlight.is_published,
+        image_adjustments: getImageAdjustment(
+          adjustmentMap,
+          highlight.cloudinary_public_id,
+          "wedding.highlight",
+        ),
       })),
   };
 }

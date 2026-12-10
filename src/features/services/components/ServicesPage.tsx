@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 import {
   HOME_SERVICE_CATEGORY_SLUG,
   serviceCategoryHref,
@@ -52,7 +53,15 @@ function ServiceCard({ service }: { service: ServiceItem }) {
     >
       <div className="services-card__image">
         {image ? (
-          <img alt={service.name} loading="lazy" src={image} />
+          <AdjustedImage
+            adjustments={
+              service.images.find((item) => item.is_primary)?.image_adjustments ??
+              service.image_adjustments
+            }
+            alt={service.name}
+            loading="lazy"
+            src={image}
+          />
         ) : (
           <div className="services-card__placeholder">
             <Icon aria-hidden="true" size={58} strokeWidth={1} />
@@ -97,7 +106,12 @@ function CategoryCard({ category }: { category: ServiceCategory }) {
     >
       <div className="services-card__image">
         {category.image_url ? (
-          <img alt={category.name} loading="lazy" src={category.image_url} />
+          <AdjustedImage
+            adjustments={category.image_adjustments}
+            alt={category.name}
+            loading="lazy"
+            src={category.image_url}
+          />
         ) : (
           <div className="services-card__placeholder">
             <Icon aria-hidden="true" size={58} strokeWidth={1} />
@@ -154,7 +168,8 @@ export default function ServicesPage({ data }: { data: ServicesPageData }) {
       <main className="services-page">
         <header className="services-hero">
           {homeCategory?.image_url && (
-            <img
+            <AdjustedImage
+              adjustments={homeCategory.image_adjustments}
               alt=""
               aria-hidden="true"
               className="services-hero__background"

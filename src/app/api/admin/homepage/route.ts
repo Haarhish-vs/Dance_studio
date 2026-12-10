@@ -96,6 +96,8 @@ async function saveHomepageItem(
       description: input.description || null,
       button_text: input.button_text,
       button_link: input.button_link,
+      image_url: input.image_url,
+      cloudinary_public_id: input.cloudinary_public_id,
       is_active: input.is_active,
       sort_order: 0,
     };

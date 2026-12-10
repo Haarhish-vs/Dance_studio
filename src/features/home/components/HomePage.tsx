@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 import { HOMEPAGE_QUICK_LINKS } from "@/features/home/data";
 import type {
   HomepageData,
@@ -62,7 +63,11 @@ function LeadershipPortrait({
     <div className={`leadership-portrait leadership-portrait--${side}`}>
       <div className="leadership-portrait__image">
         {leader.image_url ? (
-          <img alt={leader.full_name || leader.designation} src={leader.image_url} />
+          <AdjustedImage
+            adjustments={leader.image_adjustments}
+            alt={leader.full_name || leader.designation}
+            src={leader.image_url}
+          />
         ) : (
           <div className="leadership-portrait__placeholder">
             <UserRound aria-hidden="true" size={72} strokeWidth={1} />
@@ -86,7 +91,12 @@ function ServiceCard({ service }: { service: HomepageService }) {
     <Link className="service-card" href={href}>
       <div className="service-card__image">
         {service.cover_image_url ? (
-          <img alt={service.name} loading="lazy" src={service.cover_image_url} />
+          <AdjustedImage
+            adjustments={service.image_adjustments}
+            alt={service.name}
+            loading="lazy"
+            src={service.cover_image_url}
+          />
         ) : (
           <div className="service-card__placeholder">
             <Icon aria-hidden="true" size={42} strokeWidth={1.2} />
@@ -113,6 +123,15 @@ export default function HomePage({ data }: { data: HomepageData }) {
         {data.hero.is_active && (
           <section aria-labelledby="home-title" className="home-hero" id="home">
             <div aria-hidden="true" className="home-hero__glow" />
+            {data.hero.image_url && (
+              <AdjustedImage
+                adjustments={data.hero.image_adjustments}
+                alt=""
+                aria-hidden="true"
+                className="home-hero__banner-image"
+                src={data.hero.image_url}
+              />
+            )}
             <div className="home-hero__main">
               <LeadershipPortrait
                 leader={data.leaders[0]}
@@ -198,7 +217,8 @@ export default function HomePage({ data }: { data: HomepageData }) {
           <section aria-labelledby="about-title" className="home-about" id="about">
             <div className="home-about__image">
               {data.about.image_url ? (
-                <img
+                <AdjustedImage
+                  adjustments={data.about.image_adjustments}
                   alt={data.about.title}
                   loading="lazy"
                   src={data.about.image_url}

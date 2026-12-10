@@ -1,4 +1,5 @@
 import type { Database } from "@/types/database.types";
+import type { ImageAdjustment } from "@/lib/images/adjustment-types";
 
 type CategoryRow =
   Database["public"]["Tables"]["achievement_categories"]["Row"];
@@ -25,6 +26,7 @@ export type AchievementImage = Pick<
   | "sort_order"
 > & {
   sort_order: number;
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type Achievement = Pick<
@@ -51,6 +53,7 @@ export type Achievement = Pick<
   sort_order: number;
   category_name: string | null;
   images: AchievementImage[];
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type AchievementsPageData = {
@@ -68,6 +71,7 @@ export type AchievementGalleryPhoto = {
   alt_text: string;
   caption: string | null;
   sort_order: number;
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export function achievementGalleryPhotos(
@@ -85,6 +89,7 @@ export function achievementGalleryPhotos(
         alt_text: image.alt_text || achievement.title,
         caption: achievement.awarding_body,
         sort_order: image.sort_order,
+        image_adjustments: image.image_adjustments,
       }));
     }
 
@@ -100,6 +105,7 @@ export function achievementGalleryPhotos(
           alt_text: achievement.title,
           caption: achievement.awarding_body,
           sort_order: achievement.sort_order,
+          image_adjustments: achievement.image_adjustments,
         },
       ];
     }

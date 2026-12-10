@@ -13,6 +13,8 @@ const heroSchema = z
     description: z.string().trim().max(1200),
     button_text: z.string().trim().min(1).max(60),
     button_link: z.string().trim().startsWith("/").max(200),
+    image_url: imageUrl,
+    cloudinary_public_id: publicId,
     is_active: z.boolean(),
   })
   .strict();

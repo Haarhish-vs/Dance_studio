@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 import { ABOUT_SECTION_DEFINITIONS } from "@/features/about/data";
 import type {
   AboutLeader,
@@ -22,7 +23,8 @@ function AboutHero({ section }: { section: AboutSection }) {
   return (
     <section className="about-hero">
       {section.image_url && (
-        <img
+        <AdjustedImage
+          adjustments={section.image_adjustments}
           alt=""
           aria-hidden="true"
           className="about-hero__background"
@@ -57,7 +59,11 @@ function AboutIntro({ section }: { section: AboutSection }) {
     <section className="about-intro">
       <div className="about-intro__image">
         {section.image_url ? (
-          <img alt={section.title ?? "Sri Abinayas"} src={section.image_url} />
+          <AdjustedImage
+            adjustments={section.image_adjustments}
+            alt={section.title ?? "Sri Abinayas"}
+            src={section.image_url}
+          />
         ) : (
           <div className="about-image-placeholder">
             <div className="about-image-placeholder__mark">
@@ -126,7 +132,8 @@ function LeadershipCard({ leader }: { leader: AboutLeader }) {
     <article className="about-leader">
       <div className="about-leader__photo">
         {leader.image_url ? (
-          <img
+          <AdjustedImage
+            adjustments={leader.image_adjustments}
             alt={leader.full_name || leader.designation}
             loading="lazy"
             src={leader.image_url}
@@ -190,7 +197,8 @@ function AboutValueCard({ section }: { section: AboutSection }) {
   return (
     <article className="about-value-card">
       {section.image_url ? (
-        <img
+        <AdjustedImage
+          adjustments={section.image_adjustments}
           alt={section.title ?? ""}
           className="about-value-card__image"
           src={section.image_url}

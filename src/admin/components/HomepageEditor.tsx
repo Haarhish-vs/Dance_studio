@@ -5,6 +5,7 @@ import { ArrowLeft, ExternalLink, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ImageUploader from "@/admin/components/ImageUploader";
+import { omitImageAdjustment } from "@/lib/images/adjustment-types";
 import { LEADERSHIP_ROLES } from "@/features/home/data";
 import type {
   HomepageData,
@@ -223,14 +224,18 @@ export default function HomepageEditor({
           <div className="mb-5">
             <h2 className="font-heading text-2xl">Hero</h2>
             <p className="mt-1 text-sm text-muted">
-              The central hero logo uses the existing studio logo asset.
+              Upload an optional hero banner; the central studio logo remains
+              unchanged.
             </p>
           </div>
           <form
             className="grid gap-4 md:grid-cols-2"
             onSubmit={(event) => {
               event.preventDefault();
-              void save("hero", { kind: "hero", ...data.hero });
+              void save("hero", {
+                kind: "hero",
+                ...omitImageAdjustment(data.hero),
+              });
             }}
           >
             <label className="grid gap-2 text-sm">
@@ -263,6 +268,20 @@ export default function HomepageEditor({
                 value={data.hero.description}
               />
             </label>
+            <div className="md:col-span-2">
+              <ImageUploader
+                aspectRatio="21:9"
+                folder="homepage"
+                label="Hero banner image"
+                onChange={(image_url, cloudinary_public_id) => {
+                  updateHero("image_url", image_url);
+                  updateHero("cloudinary_public_id", cloudinary_public_id);
+                }}
+                placementKey="homepage.hero"
+                publicId={data.hero.cloudinary_public_id}
+                value={data.hero.image_url}
+              />
+            </div>
             <label className="grid gap-2 text-sm">
               Call-to-action label
               <input
@@ -330,7 +349,10 @@ export default function HomepageEditor({
             className="grid gap-5 md:grid-cols-2"
             onSubmit={(event) => {
               event.preventDefault();
-              void save("about", { kind: "about", ...data.about });
+              void save("about", {
+                kind: "about",
+                ...omitImageAdjustment(data.about),
+              });
             }}
           >
             <div className="grid content-start gap-4">
@@ -380,12 +402,14 @@ export default function HomepageEditor({
               </label>
             </div>
             <ImageUploader
+              aspectRatio="4:3"
               folder="homepage"
               label="About image"
               onChange={(image_url, cloudinary_public_id) => {
                 updateAbout("image_url", image_url);
                 updateAbout("cloudinary_public_id", cloudinary_public_id);
               }}
+              placementKey="homepage.about"
               publicId={data.about.cloudinary_public_id}
               value={data.about.image_url}
             />
@@ -431,7 +455,10 @@ export default function HomepageEditor({
                   key={designation}
                   onSubmit={(event) => {
                     event.preventDefault();
-                    void save(saveKey, { kind: "leader", ...leader });
+                    void save(saveKey, {
+                      kind: "leader",
+                      ...omitImageAdjustment(leader),
+                    });
                   }}
                 >
                   <label className="grid content-start gap-2 text-sm">
@@ -452,6 +479,7 @@ export default function HomepageEditor({
                     </span>
                   </label>
                   <ImageUploader
+                    aspectRatio="3:4"
                     folder="leadership"
                     label={`${designation} portrait`}
                     onChange={(image_url, cloudinary_public_id) =>
@@ -460,6 +488,7 @@ export default function HomepageEditor({
                         cloudinary_public_id,
                       })
                     }
+                    placementKey="leadership.profile"
                     publicId={leader.cloudinary_public_id}
                     value={leader.image_url}
                   />
@@ -518,7 +547,10 @@ export default function HomepageEditor({
                   key={service.slug}
                   onSubmit={(event) => {
                     event.preventDefault();
-                    void save(saveKey, { kind: "service", ...service });
+                    void save(saveKey, {
+                      kind: "service",
+                      ...omitImageAdjustment(service),
+                    });
                   }}
                 >
                   <div className="grid content-start gap-4">
@@ -584,6 +616,7 @@ export default function HomepageEditor({
                     )}
                   </div>
                   <ImageUploader
+                    aspectRatio="4:3"
                     folder="services"
                     label={`${service.name} image`}
                     onChange={(cover_image_url, cloudinary_public_id) =>
@@ -592,6 +625,7 @@ export default function HomepageEditor({
                         cloudinary_public_id,
                       })
                     }
+                    placementKey="service.cover"
                     publicId={service.cloudinary_public_id}
                     value={service.cover_image_url}
                   />

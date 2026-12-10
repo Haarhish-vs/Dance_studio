@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 import {
   costumeAvailabilityStatus,
   type CostumeCollectionData,
@@ -64,12 +65,16 @@ const themes: Record<CostumeCollectionType, Theme> = {
 };
 
 function costumeImage(costume: CostumeItem) {
-  return (
-    costume.cover_image_url ??
-    costume.images.find((image) => image.is_primary)?.image_url ??
-    costume.images[0]?.image_url ??
-    null
-  );
+  const primaryImage = costume.images.find((image) => image.is_primary);
+  const image = costume.cover_image_url
+    ? null
+    : primaryImage ?? costume.images[0];
+  return {
+    src: costume.cover_image_url ?? image?.image_url ?? null,
+    adjustments: costume.cover_image_url
+      ? costume.image_adjustments
+      : image?.image_adjustments ?? null,
+  };
 }
 
 function costumeHref(type: CostumeCollectionType, slug: string) {
@@ -113,8 +118,13 @@ function CostumeCard({
         className="costume-card__image-link"
         href={costumeHref(collectionType, costume.slug)}
       >
-        {image ? (
-          <img alt={costume.name} loading="lazy" src={image} />
+        {image.src ? (
+          <AdjustedImage
+            adjustments={image.adjustments}
+            alt={costume.name}
+            loading="lazy"
+            src={image.src}
+          />
         ) : (
           <span className="costume-card__placeholder">
             <ImageIcon aria-hidden="true" size={40} strokeWidth={1} />
@@ -202,11 +212,15 @@ export default function CostumeCollectionPage({
     (costume) =>
       !selectedCategory || costume.category_id === selectedCategory.id,
   );
-  const heroImage =
-    selectedCategory?.image_url ??
-    data.categories.find((category) => category.image_url)?.image_url ??
-    data.costumes.map(costumeImage).find(Boolean) ??
+  const heroCategory =
+    (selectedCategory?.image_url ? selectedCategory : null) ??
+    data.categories.find((category) => category.image_url) ??
     null;
+  const heroCostume = data.costumes.find((costume) => costumeImage(costume).src);
+  const heroImage = heroCategory?.image_url ?? (heroCostume ? costumeImage(heroCostume).src : null);
+  const heroAdjustments =
+    heroCategory?.image_adjustments ??
+    (heroCostume ? costumeImage(heroCostume).adjustments : null);
 
   const bharathamSetDetails =
     collectionType === "bharatham_costumes"
@@ -240,7 +254,14 @@ export default function CostumeCollectionPage({
             </div>
           </div>
           <div className="costume-collection__hero-art">
-            {heroImage && <img alt="" aria-hidden="true" src={heroImage} />}
+            {heroImage && (
+              <AdjustedImage
+                adjustments={heroAdjustments}
+                alt=""
+                aria-hidden="true"
+                src={heroImage}
+              />
+            )}
             {!heroImage && (
               <div aria-hidden="true" className="costume-collection__hero-placeholder">
                 <Gem size={72} strokeWidth={1} />

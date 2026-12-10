@@ -1,4 +1,5 @@
 import type { Database, Json } from "@/types/database.types";
+import type { ImageAdjustment } from "@/lib/images/adjustment-types";
 
 type CategoryRow = Database["public"]["Tables"]["service_categories"]["Row"];
 type ServiceRow = Database["public"]["Tables"]["services"]["Row"];
@@ -26,6 +27,7 @@ export type ServiceCategory = Omit<
 > & {
   is_active: boolean;
   sort_order: number;
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type ServiceImage = Omit<
@@ -43,6 +45,7 @@ export type ServiceImage = Omit<
 > & {
   is_primary: boolean;
   sort_order: number;
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type AchievementImage = Pick<
@@ -50,6 +53,7 @@ export type AchievementImage = Pick<
   "id" | "achievement_id" | "image_url" | "cloudinary_public_id" | "alt_text" | "sort_order"
 > & {
   sort_order: number;
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type ServiceAchievement = Omit<
@@ -75,6 +79,7 @@ export type ServiceAchievement = Omit<
   is_published: boolean;
   sort_order: number;
   images: AchievementImage[];
+  image_adjustments?: ImageAdjustment | null;
 };
 
 export type ServiceItem = Omit<
@@ -109,6 +114,8 @@ export type ServiceItem = Omit<
   feature_highlights: string[];
   benefits: string[];
   achievements: ServiceAchievement[];
+  image_adjustments?: ImageAdjustment | null;
+  about_image_adjustments?: ImageAdjustment | null;
 };
 
 export type ServicesPageData = {

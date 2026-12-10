@@ -10,6 +10,7 @@ import {
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import ImageUploader from "@/admin/components/ImageUploader";
+import { omitImageAdjustment } from "@/lib/images/adjustment-types";
 import type {
   WeddingHighlight,
   WeddingHeroHighlight,
@@ -615,7 +616,7 @@ export default function WeddingPlannerAdmin({
     try {
       const result = await weddingRequest("PATCH", {
         kind: "highlight",
-        ...highlight,
+        ...omitImageAdjustment(highlight),
       });
       reportSuccess(result, "Wedding highlight updated.");
     } catch (error) {
@@ -635,7 +636,10 @@ export default function WeddingPlannerAdmin({
     try {
       await Promise.all(
         highlights.map((highlight) =>
-          weddingRequest("PATCH", { kind: "highlight", ...highlight }),
+          weddingRequest("PATCH", {
+            kind: "highlight",
+            ...omitImageAdjustment(highlight),
+          }),
         ),
       );
       setNotice({ kind: "success", message: "Wedding highlight order saved." });
@@ -832,12 +836,14 @@ export default function WeddingPlannerAdmin({
             />
             <div className="wedding-admin__field wedding-admin__field--wide">
               <ImageUploader
+                aspectRatio="16:9"
                 folder="wedding"
                 label="Hero image"
                 onChange={(hero_image_url, hero_cloudinary_public_id) => {
                   updateContent("hero_image_url", hero_image_url);
                   updateContent("hero_cloudinary_public_id", hero_cloudinary_public_id);
                 }}
+                placementKey="wedding.hero"
                 publicId={content.hero_cloudinary_public_id}
                 value={content.hero_image_url}
               />
@@ -1346,6 +1352,7 @@ export default function WeddingPlannerAdmin({
                     />
                     <div className="wedding-admin__field wedding-admin__field--wide">
                       <ImageUploader
+                        aspectRatio="4:3"
                         folder="wedding"
                         label="Service card image"
                         onChange={(cover_image_url, cloudinary_public_id) =>
@@ -1354,6 +1361,7 @@ export default function WeddingPlannerAdmin({
                             cloudinary_public_id,
                           })
                         }
+                        placementKey="wedding.service"
                         publicId={service.cloudinary_public_id}
                         value={service.cover_image_url}
                       />
@@ -1411,6 +1419,7 @@ export default function WeddingPlannerAdmin({
                           <img alt={image.alt_text ?? service.name} src={image.image_url} />
                           <div>
                             <ImageUploader
+                              aspectRatio="3:2"
                               folder="wedding"
                               label="Gallery image"
                               onChange={(image_url, cloudinary_public_id) =>
@@ -1419,6 +1428,7 @@ export default function WeddingPlannerAdmin({
                                   cloudinary_public_id,
                                 })
                               }
+                              placementKey="wedding.gallery"
                               publicId={image.cloudinary_public_id}
                               value={image.image_url}
                             />
@@ -1493,6 +1503,7 @@ export default function WeddingPlannerAdmin({
                         </div>
                       ))}
                       <ImageUploader
+                        aspectRatio="3:2"
                         folder="wedding"
                         label="Add service gallery photo"
                         onChange={(image_url, cloudinary_public_id) =>
@@ -1502,6 +1513,7 @@ export default function WeddingPlannerAdmin({
                             cloudinary_public_id,
                           )
                         }
+                        placementKey="wedding.gallery"
                         publicId={null}
                         value={null}
                       />
@@ -1570,6 +1582,7 @@ export default function WeddingPlannerAdmin({
           </div>
           <div className="wedding-admin__new-row">
             <ImageUploader
+              aspectRatio="3:2"
               folder="wedding"
               label="New highlight photograph"
               onChange={(image_url, cloudinary_public_id) =>
@@ -1579,6 +1592,7 @@ export default function WeddingPlannerAdmin({
                   cloudinary_public_id,
                 }))
               }
+              placementKey="wedding.highlight"
               publicId={newHighlight.cloudinary_public_id}
               value={newHighlight.image_url}
             />
@@ -1630,6 +1644,7 @@ export default function WeddingPlannerAdmin({
                     />
                     <div className="wedding-admin__content-grid">
                       <ImageUploader
+                        aspectRatio="3:2"
                         folder="wedding"
                         label="Carousel image"
                         onChange={(image_url, cloudinary_public_id) =>
@@ -1641,6 +1656,7 @@ export default function WeddingPlannerAdmin({
                             ),
                           )
                         }
+                        placementKey="wedding.highlight"
                         publicId={highlight.cloudinary_public_id}
                         value={highlight.image_url}
                       />

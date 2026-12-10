@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 import {
   serviceCategoryHref,
   serviceLearningItems,
@@ -131,7 +132,14 @@ export default function ServiceDetailPage({
             </div>
             <div className="service-detail__image class-detail__hero-image">
               {image ? (
-                <img alt={service.name} src={image} />
+                <AdjustedImage
+                  adjustments={
+                    service.images.find((item) => item.is_primary)?.image_adjustments ??
+                    service.image_adjustments
+                  }
+                  alt={service.name}
+                  src={image}
+                />
               ) : (
                 <div className="service-detail__placeholder">
                   <Flower2 aria-hidden="true" size={86} strokeWidth={0.9} />
@@ -146,7 +154,11 @@ export default function ServiceDetailPage({
           <section aria-labelledby="class-about-title" className="class-detail__about">
             <div className="class-detail__about-image">
               {service.about_image_url ? (
-                <img alt={`${service.name} class`} src={service.about_image_url} />
+                <AdjustedImage
+                  adjustments={service.about_image_adjustments}
+                  alt={`${service.name} class`}
+                  src={service.about_image_url}
+                />
               ) : (
                 <div className="class-detail__about-placeholder">
                   <Flower2 aria-hidden="true" size={76} strokeWidth={0.8} />
@@ -212,7 +224,8 @@ export default function ServiceDetailPage({
                 {service.achievements.map((achievement) => (
                   <article key={achievement.id}>
                     {achievement.cover_image_url ? (
-                      <img
+                      <AdjustedImage
+                        adjustments={achievement.image_adjustments}
                         alt={achievement.title}
                         loading="lazy"
                         src={achievement.cover_image_url}
@@ -235,7 +248,8 @@ export default function ServiceDetailPage({
                       {achievement.images.length > 0 && (
                         <div className="class-detail__achievement-images">
                           {achievement.images.map((item) => (
-                            <img
+                            <AdjustedImage
+                              adjustments={item.image_adjustments}
                               alt={item.alt_text || achievement.title}
                               key={item.id}
                               loading="lazy"

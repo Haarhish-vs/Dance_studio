@@ -453,6 +453,7 @@ export default function ServiceAchievementsEditor({
 
               <div className="mt-4">
                 <ImageUploader
+                  aspectRatio="4:3"
                   folder="achievements"
                   label="Achievement cover image"
                   onChange={(cover_image_url, cloudinary_public_id) =>
@@ -461,6 +462,7 @@ export default function ServiceAchievementsEditor({
                       cloudinary_public_id,
                     })
                   }
+                  placementKey="achievement.cover"
                   publicId={achievement.cloudinary_public_id}
                   value={achievement.cover_image_url}
                 />
@@ -484,11 +486,13 @@ export default function ServiceAchievementsEditor({
                 <div className="mt-5 space-y-3">
                   <h5 className="text-sm font-medium text-ivory">Achievement gallery</h5>
                   <ImageUploader
+                    aspectRatio="3:2"
                     folder="achievements"
                     label="Add achievement image"
                     onChange={(image_url, cloudinary_public_id) =>
                       void addImage(achievement, image_url, cloudinary_public_id)
                     }
+                    placementKey="achievement.gallery"
                     publicId={null}
                     value={null}
                   />
@@ -498,6 +502,7 @@ export default function ServiceAchievementsEditor({
                       key={image.clientKey}
                     >
                       <ImageUploader
+                        aspectRatio="3:2"
                         folder="achievements"
                         label="Gallery image"
                         onChange={(image_url, cloudinary_public_id) =>
@@ -506,6 +511,7 @@ export default function ServiceAchievementsEditor({
                             cloudinary_public_id,
                           })
                         }
+                        placementKey="achievement.gallery"
                         publicId={image.cloudinary_public_id}
                         value={image.image_url}
                       />

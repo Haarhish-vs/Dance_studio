@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
 import type { ServiceImage } from "@/features/services/data";
+import AdjustedImage from "@/components/shared/AdjustedImage";
 
 export default function ServiceImageGallery({
   images,
@@ -32,7 +33,8 @@ export default function ServiceImageGallery({
       </button>
       <div className="class-gallery__track" ref={track}>
         {images.map((image) => (
-          <img
+          <AdjustedImage
+            adjustments={image.image_adjustments}
             alt={image.alt_text || serviceName}
             key={image.id}
             loading="lazy"

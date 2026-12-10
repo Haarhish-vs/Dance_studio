@@ -2,6 +2,11 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { executeSupabaseQuery } from "@/lib/supabase/query";
+import { getImageAdjustmentMap } from "@/lib/images/adjustment-data";
+import {
+  getImageAdjustment,
+  type ImageAdjustment,
+} from "@/lib/images/adjustment-types";
 import {
   CORE_SERVICE_DEFAULTS,
   DEFAULT_ABOUT_CONTENT,
@@ -20,6 +25,7 @@ export type HomepageService = {
   short_description: string;
   cover_image_url: string | null;
   cloudinary_public_id: string | null;
+  image_adjustments?: ImageAdjustment | null;
   is_published: boolean;
   sort_order: number;
 };
@@ -30,6 +36,7 @@ export type HomepageLeader = {
   full_name: string;
   image_url: string | null;
   cloudinary_public_id: string | null;
+  image_adjustments?: ImageAdjustment | null;
   is_active: boolean;
   sort_order: number;
 };
@@ -42,6 +49,9 @@ export type HomepageData = {
     description: string;
     button_text: string;
     button_link: string;
+    image_url: string | null;
+    cloudinary_public_id: string | null;
+    image_adjustments?: ImageAdjustment | null;
     is_active: boolean;
   };
   about: {
@@ -51,6 +61,7 @@ export type HomepageData = {
     description: string;
     image_url: string | null;
     cloudinary_public_id: string | null;
+    image_adjustments?: ImageAdjustment | null;
     is_visible: boolean;
   } | null;
   services: HomepageService[];
@@ -69,6 +80,7 @@ function mapService(
     | "is_published"
     | "sort_order"
   >,
+  imageAdjustments: ImageAdjustment | null,
 ): HomepageService {
   return {
     id: row.id,
@@ -77,6 +89,7 @@ function mapService(
     short_description: row.short_description ?? "",
     cover_image_url: row.cover_image_url,
     cloudinary_public_id: row.cloudinary_public_id,
+    image_adjustments: imageAdjustments,
     is_published: row.is_published ?? false,
     sort_order: row.sort_order ?? 0,
   };
@@ -93,6 +106,7 @@ function mapLeader(
     | "sort_order"
   >,
   designation: HomepageLeader["designation"],
+  imageAdjustments: ImageAdjustment | null,
 ): HomepageLeader {
   return {
     id: row.id,
@@ -100,6 +114,7 @@ function mapLeader(
     full_name: row.full_name,
     image_url: row.image_url,
     cloudinary_public_id: row.cloudinary_public_id,
+    image_adjustments: imageAdjustments,
     is_active: row.is_active ?? false,
     sort_order: row.sort_order ?? 0,
   };
@@ -114,7 +129,7 @@ export async function getHomepageData(): Promise<HomepageData> {
       supabase
         .from("homepage_banners")
         .select(
-          "id, title, subtitle, description, button_text, button_link, is_active, sort_order",
+          "id, title, subtitle, description, button_text, button_link, image_url, cloudinary_public_id, is_active, sort_order",
         )
         .order("sort_order", { ascending: true })
         .limit(1),
@@ -173,6 +188,18 @@ export async function getHomepageData(): Promise<HomepageData> {
   const aboutSection = sections[0];
   const serviceRows = services;
   const leaderRows = leaders;
+  const imageAdjustments = await getImageAdjustmentMap(supabase, [
+    { cloudinaryPublicId: banner?.cloudinary_public_id ?? null, placementKey: "homepage.hero" },
+    { cloudinaryPublicId: aboutSection?.cloudinary_public_id ?? null, placementKey: "homepage.about" },
+    ...serviceRows.map((service) => ({
+      cloudinaryPublicId: service.cloudinary_public_id,
+      placementKey: "service.cover" as const,
+    })),
+    ...leaderRows.map((leader) => ({
+      cloudinaryPublicId: leader.cloudinary_public_id,
+      placementKey: "leadership.profile" as const,
+    })),
+  ]);
 
   const about: HomepageData["about"] = aboutSection
     ? aboutSection.is_visible
@@ -184,6 +211,11 @@ export async function getHomepageData(): Promise<HomepageData> {
             aboutSection.description ?? DEFAULT_ABOUT_CONTENT.description,
           image_url: aboutSection.image_url,
           cloudinary_public_id: aboutSection.cloudinary_public_id,
+          image_adjustments: getImageAdjustment(
+            imageAdjustments,
+            aboutSection.cloudinary_public_id,
+            "homepage.about",
+          ),
           is_visible: true,
         }
       : null
@@ -191,15 +223,28 @@ export async function getHomepageData(): Promise<HomepageData> {
         ...DEFAULT_ABOUT_CONTENT,
         image_url: null,
         cloudinary_public_id: null,
+        image_adjustments: null,
         is_visible: true,
       };
 
   const publishedServices = serviceRows
     .filter((service) => service.is_published)
-    .map(mapService);
+    .map((service) =>
+      mapService(
+        service,
+        getImageAdjustment(
+          imageAdjustments,
+          service.cloudinary_public_id,
+          "service.cover",
+        ),
+      ),
+    );
   const homepageServices =
     !serviceCategory
-      ? CORE_SERVICE_DEFAULTS.map((service) => ({ ...service }))
+      ? CORE_SERVICE_DEFAULTS.map((service) => ({
+          ...service,
+          image_adjustments: null,
+        }))
       : publishedServices;
 
   const activeLeaders = leaderRows.flatMap((leader) => {
@@ -208,7 +253,17 @@ export async function getHomepageData(): Promise<HomepageData> {
     );
 
     return leader.is_active && designation
-      ? [mapLeader(leader, designation)]
+      ? [
+          mapLeader(
+            leader,
+            designation,
+            getImageAdjustment(
+              imageAdjustments,
+              leader.cloudinary_public_id,
+              "leadership.profile",
+            ),
+          ),
+        ]
       : [];
   });
   const homepageLeaders = LEADERSHIP_ROLES.map(
@@ -218,6 +273,7 @@ export async function getHomepageData(): Promise<HomepageData> {
         full_name: "",
         image_url: null,
         cloudinary_public_id: null,
+        image_adjustments: null,
         is_active: true,
         sort_order: index,
       },
@@ -233,9 +289,22 @@ export async function getHomepageData(): Promise<HomepageData> {
           button_text: banner.button_text ?? DEFAULT_HERO_CONTENT.button_text,
           button_link:
             banner.button_link ?? DEFAULT_HERO_CONTENT.button_link,
+          image_url: banner.image_url,
+          cloudinary_public_id: banner.cloudinary_public_id,
+          image_adjustments: getImageAdjustment(
+            imageAdjustments,
+            banner.cloudinary_public_id,
+            "homepage.hero",
+          ),
           is_active: banner.is_active ?? false,
         }
-      : { ...DEFAULT_HERO_CONTENT, is_active: true },
+      : {
+          ...DEFAULT_HERO_CONTENT,
+          image_url: null,
+          cloudinary_public_id: null,
+          image_adjustments: null,
+          is_active: true,
+        },
     about,
     services: homepageServices,
     leaders: homepageLeaders,

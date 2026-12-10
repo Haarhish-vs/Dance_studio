@@ -965,6 +965,7 @@ export default function CostumeRentalAdmin({
                       <div className="costume-admin__image-field">
                         {folder ? (
                           <ImageUploader
+                            aspectRatio="4:3"
                             folder={folder}
                             label="Category image"
                             onChange={(image_url, cloudinary_public_id) =>
@@ -973,6 +974,7 @@ export default function CostumeRentalAdmin({
                                 cloudinary_public_id,
                               })
                             }
+                            placementKey="costume.category"
                             publicId={category.cloudinary_public_id}
                             value={category.image_url}
                           />
@@ -1395,6 +1397,7 @@ export default function CostumeRentalAdmin({
                   <div className="costume-admin__image-field">
                     {folder ? (
                       <ImageUploader
+                        aspectRatio="3:4"
                         folder={folder}
                         label="Costume cover image"
                         onChange={(cover_image_url, cloudinary_public_id) =>
@@ -1403,6 +1406,7 @@ export default function CostumeRentalAdmin({
                             cloudinary_public_id,
                           })
                         }
+                        placementKey="costume.cover"
                         publicId={costume.cloudinary_public_id}
                         value={costume.cover_image_url}
                       />
@@ -1450,6 +1454,7 @@ export default function CostumeRentalAdmin({
                               key={image.id}
                             >
                               <ImageUploader
+                                aspectRatio="3:4"
                                 folder={folder}
                                 label={`Gallery photograph ${index + 1}`}
                                 onChange={(image_url, cloudinary_public_id) =>
@@ -1458,6 +1463,7 @@ export default function CostumeRentalAdmin({
                                     cloudinary_public_id,
                                   })
                                 }
+                                placementKey="costume.gallery"
                                 publicId={image.cloudinary_public_id}
                                 value={image.image_url}
                               />
@@ -1534,6 +1540,7 @@ export default function CostumeRentalAdmin({
                           ))}
                         <div className="costume-admin__gallery-add">
                           <ImageUploader
+                            aspectRatio="3:4"
                             folder={folder}
                             label="Add gallery photograph"
                             onChange={(image_url, cloudinary_public_id) =>
@@ -1543,6 +1550,7 @@ export default function CostumeRentalAdmin({
                                 cloudinary_public_id,
                               )
                             }
+                            placementKey="costume.gallery"
                             publicId={null}
                             value={null}
                           />

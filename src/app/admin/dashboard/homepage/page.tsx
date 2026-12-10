@@ -22,7 +22,7 @@ export default async function AdminHomepagePage() {
       supabase
         .from("homepage_banners")
         .select(
-          "id, title, subtitle, description, button_text, button_link, is_active, sort_order",
+          "id, title, subtitle, description, button_text, button_link, image_url, cloudinary_public_id, is_active, sort_order",
         )
         .order("sort_order", { ascending: true })
         .limit(1),
@@ -96,9 +96,16 @@ export default async function AdminHomepagePage() {
           button_text: heroRow.button_text ?? DEFAULT_HERO_CONTENT.button_text,
           button_link:
             heroRow.button_link ?? DEFAULT_HERO_CONTENT.button_link,
+          image_url: heroRow.image_url,
+          cloudinary_public_id: heroRow.cloudinary_public_id,
           is_active: heroRow.is_active ?? false,
         }
-      : { ...DEFAULT_HERO_CONTENT, is_active: true },
+      : {
+          ...DEFAULT_HERO_CONTENT,
+          image_url: null,
+          cloudinary_public_id: null,
+          is_active: true,
+        },
     about: aboutRow
       ? {
           id: aboutRow.id,

@@ -2,6 +2,7 @@ import "server-only";
 
 import { cloudinaryFolders, type CloudinaryFolderKey } from "@/config/cloudinary-folders";
 import { getCloudinaryClient } from "@/lib/cloudinary/client";
+import { deleteImageAdjustmentMetadata } from "@/lib/images/adjustment-data";
 
 export async function deleteCloudinaryImage(
   publicId: string,
@@ -21,4 +22,5 @@ export async function deleteCloudinaryImage(
   if (result.result !== "ok" && result.result !== "not found") {
     throw new Error("Cloudinary could not delete the image.");
   }
+  await deleteImageAdjustmentMetadata(publicId);
 }

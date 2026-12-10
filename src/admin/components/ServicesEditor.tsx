@@ -153,11 +153,13 @@ function CategoryCard({
 
         <div className="space-y-4">
           <ImageUploader
+            aspectRatio="4:3"
             folder="services"
             label="Category image"
             onChange={(image_url, cloudinary_public_id) =>
               onChange({ image_url, cloudinary_public_id })
             }
+            placementKey="service.category"
             publicId={category.cloudinary_public_id}
             value={category.image_url}
           />
@@ -237,11 +239,13 @@ function ServiceImageCard({
   return (
     <div className="rounded-lg border border-border bg-background/70 p-4">
       <ImageUploader
+        aspectRatio="3:2"
         folder="services"
         label={image.is_primary ? "Primary gallery image" : "Gallery image"}
         onChange={(image_url, cloudinary_public_id) =>
           onChange({ image_url, cloudinary_public_id })
         }
+        placementKey="service.gallery"
         publicId={image.cloudinary_public_id}
         value={image.image_url}
       />
@@ -1003,6 +1007,7 @@ export default function ServicesEditor({
 
                       <div className="space-y-6">
                         <ImageUploader
+                          aspectRatio="4:3"
                           folder="services"
                           label="Card cover image"
                           onChange={(cover_image_url, cloudinary_public_id) =>
@@ -1011,6 +1016,7 @@ export default function ServicesEditor({
                               cloudinary_public_id,
                             })
                           }
+                          placementKey="service.cover"
                           publicId={service.cloudinary_public_id}
                           value={service.cover_image_url}
                         />
@@ -1029,6 +1035,7 @@ export default function ServicesEditor({
                           </button>
                         )}
                         <ImageUploader
+                          aspectRatio="4:3"
                           folder="services"
                           label="About section image"
                           onChange={(about_image_url, about_cloudinary_public_id) =>
@@ -1037,6 +1044,7 @@ export default function ServicesEditor({
                               about_cloudinary_public_id,
                             })
                           }
+                          placementKey="service.about"
                           publicId={service.about_cloudinary_public_id}
                           value={service.about_image_url}
                         />
@@ -1065,6 +1073,7 @@ export default function ServicesEditor({
                           {service.id ? (
                             <>
                               <ImageUploader
+                                aspectRatio="3:2"
                                 folder="services"
                                 label="Add gallery image"
                                 onChange={(image_url, cloudinary_public_id) =>
@@ -1074,6 +1083,7 @@ export default function ServicesEditor({
                                     cloudinary_public_id,
                                   )
                                 }
+                                placementKey="service.gallery"
                                 publicId={null}
                                 value={null}
                               />
