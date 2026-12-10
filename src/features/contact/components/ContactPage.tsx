@@ -53,6 +53,7 @@ export default function ContactPage() {
       const response = await fetch("/api/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify(values),
       });
       const payload: unknown = await response.json();

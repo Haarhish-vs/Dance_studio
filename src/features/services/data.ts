@@ -142,6 +142,8 @@ export function serviceHref(slug: string) {
       return "/fancy-dress";
     case "bharatham-costumes":
       return "/bharatham-costumes";
+    case "software-digital-solutions":
+      return "/software-digital-solutions";
     default:
       return `/services/${encodeURIComponent(slug)}`;
   }

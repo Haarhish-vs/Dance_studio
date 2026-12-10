@@ -9,6 +9,7 @@ export const cloudinaryFolderKeys = [
   "gallery",
   "leadership",
   "about",
+  "developer",
 ] as const;
 
 export type CloudinaryFolderKey = (typeof cloudinaryFolderKeys)[number];
@@ -24,4 +25,5 @@ export const cloudinaryFolders = {
   gallery: "Sri_Abinayas/gallery",
   leadership: "Sri_Abinayas/leadership",
   about: "Sri_Abinayas/about",
+  developer: "Sri_Abinayas/developer",
 } satisfies Record<CloudinaryFolderKey, string>;

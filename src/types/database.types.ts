@@ -154,14 +154,14 @@ isOneToOne: false
                   ]
                 },"developer_profile": {
                   Row: {
-                    "bio": string | null,"cloudinary_public_id": string | null,"created_at": string | null,"designation": string | null,"experience": string | null,"full_name": string,"id": string,"institution": string | null,"is_published": boolean | null,"profile_image_url": string | null,"qualification": string | null,"skills": (string)[] | null,"updated_at": string | null
+                    "banner_cloudinary_public_id": string | null,"banner_image_url": string | null,"bio": string | null,"clients_count": number | null,"cloudinary_public_id": string | null,"contact_link": string | null,"created_at": string | null,"designation": string | null,"experience": string | null,"full_name": string,"headline": string | null,"id": string,"institution": string | null,"is_published": boolean | null,"profile_image_url": string | null,"qualification": string | null,"skills": (string)[] | null,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bio"?: string | null,"cloudinary_public_id"?: string | null,"created_at"?: string | null,"designation"?: string | null,"experience"?: string | null,"full_name": string,"id"?: string,"institution"?: string | null,"is_published"?: boolean | null,"profile_image_url"?: string | null,"qualification"?: string | null,"skills"?: (string)[] | null,"updated_at"?: string | null
+                    "banner_cloudinary_public_id"?: string | null,"banner_image_url"?: string | null,"bio"?: string | null,"clients_count"?: number | null,"cloudinary_public_id"?: string | null,"contact_link"?: string | null,"created_at"?: string | null,"designation"?: string | null,"experience"?: string | null,"full_name": string,"headline"?: string | null,"id"?: string,"institution"?: string | null,"is_published"?: boolean | null,"profile_image_url"?: string | null,"qualification"?: string | null,"skills"?: (string)[] | null,"updated_at"?: string | null
                   }
                   Update: {
-                    "bio"?: string | null,"cloudinary_public_id"?: string | null,"created_at"?: string | null,"designation"?: string | null,"experience"?: string | null,"full_name"?: string,"id"?: string,"institution"?: string | null,"is_published"?: boolean | null,"profile_image_url"?: string | null,"qualification"?: string | null,"skills"?: (string)[] | null,"updated_at"?: string | null
+                    "banner_cloudinary_public_id"?: string | null,"banner_image_url"?: string | null,"bio"?: string | null,"clients_count"?: number | null,"cloudinary_public_id"?: string | null,"contact_link"?: string | null,"created_at"?: string | null,"designation"?: string | null,"experience"?: string | null,"full_name"?: string,"headline"?: string | null,"id"?: string,"institution"?: string | null,"is_published"?: boolean | null,"profile_image_url"?: string | null,"qualification"?: string | null,"skills"?: (string)[] | null,"updated_at"?: string | null
                   }
                   Relationships: [
                     

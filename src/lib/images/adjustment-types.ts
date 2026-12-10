@@ -21,6 +21,8 @@ export const IMAGE_ADJUSTMENT_PLACEMENTS = [
   "wedding.highlight",
   "gallery.photo",
   "video.thumbnail",
+  "developer.profile",
+  "developer.banner",
 ] as const;
 
 export const IMAGE_ASPECT_RATIOS = [
