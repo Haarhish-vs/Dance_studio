@@ -4,7 +4,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            "achievement_images": {
+            "achievement_categories": {
+                  Row: {
+                    "created_at": string,"description": string | null,"id": string,"is_active": boolean,"name": string,"slug": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"slug": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"slug"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                },"achievement_images": {
                   Row: {
                     "achievement_id": string,"alt_text": string | null,"cloudinary_public_id": string,"created_at": string | null,"id": string,"image_url": string,"sort_order": number | null
                   }
@@ -26,17 +40,23 @@ isOneToOne: false
                   ]
                 },"achievements": {
                   Row: {
-                    "achievement_date": string | null,"awarding_body": string | null,"cloudinary_public_id": string | null,"cover_image_url": string | null,"created_at": string | null,"description": string | null,"id": string,"is_featured": boolean | null,"is_published": boolean | null,"recipient_name": string | null,"service_id": string | null,"sort_order": number | null,"title": string,"updated_at": string | null,"year": number | null
+                    "achievement_date": string | null,"awarding_body": string | null,"category_id": string | null,"cloudinary_public_id": string | null,"cover_image_url": string | null,"created_at": string | null,"description": string | null,"id": string,"is_featured": boolean | null,"is_published": boolean | null,"recipient_name": string | null,"recognition_details": string | null,"service_id": string | null,"sort_order": number | null,"supporting_text": string | null,"title": string,"updated_at": string | null,"year": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "achievement_date"?: string | null,"awarding_body"?: string | null,"cloudinary_public_id"?: string | null,"cover_image_url"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"recipient_name"?: string | null,"service_id"?: string | null,"sort_order"?: number | null,"title": string,"updated_at"?: string | null,"year"?: number | null
+                    "achievement_date"?: string | null,"awarding_body"?: string | null,"category_id"?: string | null,"cloudinary_public_id"?: string | null,"cover_image_url"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"recipient_name"?: string | null,"recognition_details"?: string | null,"service_id"?: string | null,"sort_order"?: number | null,"supporting_text"?: string | null,"title": string,"updated_at"?: string | null,"year"?: number | null
                   }
                   Update: {
-                    "achievement_date"?: string | null,"awarding_body"?: string | null,"cloudinary_public_id"?: string | null,"cover_image_url"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"recipient_name"?: string | null,"service_id"?: string | null,"sort_order"?: number | null,"title"?: string,"updated_at"?: string | null,"year"?: number | null
+                    "achievement_date"?: string | null,"awarding_body"?: string | null,"category_id"?: string | null,"cloudinary_public_id"?: string | null,"cover_image_url"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"recipient_name"?: string | null,"recognition_details"?: string | null,"service_id"?: string | null,"sort_order"?: number | null,"supporting_text"?: string | null,"title"?: string,"updated_at"?: string | null,"year"?: number | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "achievements_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "achievement_categories"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "achievements_service_id_fkey"
       columns: ["service_id"]
 isOneToOne: false
@@ -290,19 +310,39 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"videos": {
+                },"video_categories": {
                   Row: {
-                    "category": string | null,"created_at": string | null,"description": string | null,"id": string,"is_featured": boolean | null,"is_published": boolean | null,"sort_order": number | null,"thumbnail_url": string | null,"title": string,"updated_at": string | null,"youtube_url": string,"youtube_video_id": string | null
+                    "created_at": string,"description": string | null,"id": string,"is_active": boolean,"name": string,"slug": string,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"sort_order"?: number | null,"thumbnail_url"?: string | null,"title": string,"updated_at"?: string | null,"youtube_url": string,"youtube_video_id"?: string | null
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"slug": string,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "category"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"sort_order"?: number | null,"thumbnail_url"?: string | null,"title"?: string,"updated_at"?: string | null,"youtube_url"?: string,"youtube_video_id"?: string | null
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"slug"?: string,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
+                  ]
+                },"videos": {
+                  Row: {
+                    "category": string | null,"category_id": string | null,"created_at": string | null,"description": string | null,"id": string,"is_featured": boolean | null,"is_published": boolean | null,"sort_order": number | null,"thumbnail_cloudinary_public_id": string | null,"thumbnail_url": string | null,"title": string,"updated_at": string | null,"youtube_url": string,"youtube_video_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string | null,"category_id"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"sort_order"?: number | null,"thumbnail_cloudinary_public_id"?: string | null,"thumbnail_url"?: string | null,"title": string,"updated_at"?: string | null,"youtube_url": string,"youtube_video_id"?: string | null
+                  }
+                  Update: {
+                    "category"?: string | null,"category_id"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"sort_order"?: number | null,"thumbnail_cloudinary_public_id"?: string | null,"thumbnail_url"?: string | null,"title"?: string,"updated_at"?: string | null,"youtube_url"?: string,"youtube_video_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "videos_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "video_categories"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"wedding_planner_content": {
                   Row: {

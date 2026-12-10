@@ -20,7 +20,13 @@ const galleryLinks = [
 export default function Navbar({
   activePage = "home",
 }: {
-  activePage?: "home" | "about" | "services";
+  activePage?:
+    | "home"
+    | "about"
+    | "services"
+    | "achievements"
+    | "gallery"
+    | "videos";
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -112,7 +118,8 @@ export default function Navbar({
             </div>
           </div>
           <Link
-            className="site-nav__link"
+            aria-current={activePage === "achievements" ? "page" : undefined}
+            className={`site-nav__link${activePage === "achievements" ? " site-nav__link--active" : ""}`}
             href="/achievements"
             onClick={() => setMenuOpen(false)}
           >
@@ -121,7 +128,7 @@ export default function Navbar({
           <div className="site-nav__dropdown">
             <button
               aria-expanded={galleryOpen}
-              className="site-nav__link site-nav__dropdown-toggle"
+              className={`site-nav__link site-nav__dropdown-toggle${activePage === "gallery" || activePage === "videos" ? " site-nav__link--active" : ""}`}
               onClick={() => setGalleryOpen((open) => !open)}
               type="button"
             >

@@ -8,6 +8,7 @@ const quickLinks = [
   { href: "/services", label: "Services" },
   { href: "/achievements", label: "Achievements" },
   { href: "/gallery", label: "Gallery" },
+  { href: "/videos", label: "Videos" },
   { href: "/contact", label: "Contact" },
 ];
 
