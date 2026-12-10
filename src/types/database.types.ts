@@ -1,5 +1,4 @@
-
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+﻿export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
   
@@ -305,6 +304,48 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"wedding_planner_content": {
+                  Row: {
+                    "cta_button_text": string,"cta_description": string,"cta_heading": string,"hero_cloudinary_public_id": string | null,"hero_description": string,"hero_highlights": NonNullable<Json>,"hero_image_url": string | null,"hero_subtitle": string,"hero_title": string,"highlights_heading": string,"id": boolean,"section_visibility": NonNullable<Json>,"services_description": string,"services_heading": string,"updated_at": string,"why_heading": string,"why_items": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cta_button_text"?: string,"cta_description"?: string,"cta_heading"?: string,"hero_cloudinary_public_id"?: string | null,"hero_description"?: string,"hero_highlights"?: NonNullable<Json>,"hero_image_url"?: string | null,"hero_subtitle"?: string,"hero_title"?: string,"highlights_heading"?: string,"id"?: boolean,"section_visibility"?: NonNullable<Json>,"services_description"?: string,"services_heading"?: string,"updated_at"?: string,"why_heading"?: string,"why_items"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "cta_button_text"?: string,"cta_description"?: string,"cta_heading"?: string,"hero_cloudinary_public_id"?: string | null,"hero_description"?: string,"hero_highlights"?: NonNullable<Json>,"hero_image_url"?: string | null,"hero_subtitle"?: string,"hero_title"?: string,"highlights_heading"?: string,"id"?: boolean,"section_visibility"?: NonNullable<Json>,"services_description"?: string,"services_heading"?: string,"updated_at"?: string,"why_heading"?: string,"why_items"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"wedding_planner_highlights": {
+                  Row: {
+                    "alt_text": string | null,"caption": string | null,"cloudinary_public_id": string,"created_at": string,"id": string,"image_url": string,"is_published": boolean,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt_text"?: string | null,"caption"?: string | null,"cloudinary_public_id": string,"created_at"?: string,"id"?: string,"image_url": string,"is_published"?: boolean,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "alt_text"?: string | null,"caption"?: string | null,"cloudinary_public_id"?: string,"created_at"?: string,"id"?: string,"image_url"?: string,"is_published"?: boolean,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"wedding_service_categories": {
+                  Row: {
+                    "created_at": string,"description": string | null,"id": string,"is_active": boolean,"name": string,"slug": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"slug": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"slug"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"wedding_service_images": {
                   Row: {
                     "alt_text": string | null,"cloudinary_public_id": string,"created_at": string | null,"id": string,"image_url": string,"is_primary": boolean | null,"sort_order": number | null,"wedding_service_id": string
@@ -327,17 +368,23 @@ isOneToOne: false
                   ]
                 },"wedding_services": {
                   Row: {
-                    "cloudinary_public_id": string | null,"cover_image_url": string | null,"created_at": string | null,"description": string | null,"id": string,"is_featured": boolean | null,"is_published": boolean | null,"name": string,"short_description": string | null,"slug": string,"sort_order": number | null,"updated_at": string | null
+                    "category_id": string | null,"cloudinary_public_id": string | null,"cover_image_url": string | null,"created_at": string | null,"description": string | null,"id": string,"is_featured": boolean | null,"is_published": boolean | null,"name": string,"short_description": string | null,"slug": string,"sort_order": number | null,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cloudinary_public_id"?: string | null,"cover_image_url"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"name": string,"short_description"?: string | null,"slug": string,"sort_order"?: number | null,"updated_at"?: string | null
+                    "category_id"?: string | null,"cloudinary_public_id"?: string | null,"cover_image_url"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"name": string,"short_description"?: string | null,"slug": string,"sort_order"?: number | null,"updated_at"?: string | null
                   }
                   Update: {
-                    "cloudinary_public_id"?: string | null,"cover_image_url"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"name"?: string,"short_description"?: string | null,"slug"?: string,"sort_order"?: number | null,"updated_at"?: string | null
+                    "category_id"?: string | null,"cloudinary_public_id"?: string | null,"cover_image_url"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"name"?: string,"short_description"?: string | null,"slug"?: string,"sort_order"?: number | null,"updated_at"?: string | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "wedding_services_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "wedding_service_categories"
+      referencedColumns: ["id"]
+    }
                   ]
                 }
           }

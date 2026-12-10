@@ -33,6 +33,12 @@ export default async function AdminDashboardPage() {
         >
           Manage costume rentals
         </Link>
+        <Link
+          className="ml-3 mt-8 inline-flex rounded border border-border px-4 py-3 text-accent hover:bg-accent/10"
+          href="/admin/dashboard/wedding"
+        >
+          Manage Wedding Planner
+        </Link>
         <form action="/api/admin/logout" method="post" className="mt-8">
           <button
             type="submit"

@@ -1,0 +1,139 @@
+import "server-only";
+
+import { createAdminClient } from "@/lib/supabase/admin";
+import { executeSupabaseQuery } from "@/lib/supabase/query";
+import {
+  DEFAULT_WEDDING_CONTENT,
+  mapWeddingContent,
+  type WeddingPlannerData,
+} from "@/features/wedding/data";
+import type { Database } from "@/types/database.types";
+
+type ContentRow =
+  Database["public"]["Tables"]["wedding_planner_content"]["Row"];
+type CategoryRow =
+  Database["public"]["Tables"]["wedding_service_categories"]["Row"];
+type ServiceRow = Database["public"]["Tables"]["wedding_services"]["Row"];
+type ImageRow =
+  Database["public"]["Tables"]["wedding_service_images"]["Row"];
+type HighlightRow =
+  Database["public"]["Tables"]["wedding_planner_highlights"]["Row"];
+
+export async function getWeddingPlannerData(
+  includeUnpublished = false,
+): Promise<WeddingPlannerData> {
+  const supabase = createAdminClient();
+  const contentRow = await executeSupabaseQuery(
+    supabase
+      .from("wedding_planner_content")
+      .select("*")
+      .eq("id", true)
+      .maybeSingle(),
+  );
+  const [categoryRows, allServiceRows, allHighlightRows] = await Promise.all([
+    executeSupabaseQuery(
+      supabase
+        .from("wedding_service_categories")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("name", { ascending: true }),
+    ),
+    executeSupabaseQuery(
+      supabase
+        .from("wedding_services")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("name", { ascending: true }),
+    ),
+    executeSupabaseQuery(
+      supabase
+        .from("wedding_planner_highlights")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true }),
+    ),
+  ]);
+
+  const categories = (categoryRows as CategoryRow[])
+    .filter((category) => includeUnpublished || category.is_active)
+    .map((category) => ({
+      id: category.id,
+      name: category.name,
+      slug: category.slug,
+      description: category.description,
+      is_active: category.is_active,
+      sort_order: category.sort_order,
+    }));
+
+  const categoryIds = new Set(categories.map((category) => category.id));
+  const services = (allServiceRows as ServiceRow[]).filter(
+    (service) =>
+      (includeUnpublished || service.is_published === true) &&
+      (!service.category_id ||
+        includeUnpublished ||
+        categoryIds.has(service.category_id)),
+  );
+  const serviceIds = services.map((service) => service.id);
+  const imageRows = serviceIds.length
+    ? await executeSupabaseQuery(
+        supabase
+          .from("wedding_service_images")
+          .select("*")
+          .in("wedding_service_id", serviceIds)
+          .order("sort_order", { ascending: true })
+          .order("created_at", { ascending: true }),
+      )
+    : [];
+  const imagesByService = new Map<string, ImageRow[]>();
+  for (const image of imageRows as ImageRow[]) {
+    const images = imagesByService.get(image.wedding_service_id) ?? [];
+    images.push(image);
+    imagesByService.set(image.wedding_service_id, images);
+  }
+  const categoriesById = new Map(
+    categories.map((category) => [category.id, category.name]),
+  );
+
+  return {
+    content: contentRow
+      ? mapWeddingContent(contentRow as ContentRow)
+      : DEFAULT_WEDDING_CONTENT,
+    categories,
+    services: services.map((service) => ({
+      id: service.id,
+      category_id: service.category_id,
+      name: service.name,
+      slug: service.slug,
+      short_description: service.short_description,
+      description: service.description,
+      cover_image_url: service.cover_image_url,
+      cloudinary_public_id: service.cloudinary_public_id,
+      is_featured: service.is_featured ?? false,
+      is_published: service.is_published ?? false,
+      sort_order: service.sort_order ?? 0,
+      category_name: service.category_id
+        ? categoriesById.get(service.category_id) ?? null
+        : null,
+      images: (imagesByService.get(service.id) ?? []).map((image) => ({
+        id: image.id,
+        wedding_service_id: image.wedding_service_id,
+        image_url: image.image_url,
+        cloudinary_public_id: image.cloudinary_public_id,
+        alt_text: image.alt_text,
+        is_primary: image.is_primary ?? false,
+        sort_order: image.sort_order ?? 0,
+      })),
+    })),
+    highlights: (allHighlightRows as HighlightRow[])
+      .filter((highlight) => includeUnpublished || highlight.is_published)
+      .map((highlight) => ({
+        id: highlight.id,
+        image_url: highlight.image_url,
+        cloudinary_public_id: highlight.cloudinary_public_id,
+        alt_text: highlight.alt_text,
+        caption: highlight.caption,
+        sort_order: highlight.sort_order,
+        is_published: highlight.is_published,
+      })),
+  };
+}
