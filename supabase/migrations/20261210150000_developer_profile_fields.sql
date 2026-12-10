@@ -9,6 +9,8 @@ ALTER TABLE public.developer_profile
 -- Enable RLS and grant permissions
 ALTER TABLE public.developer_profile ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Public read published developer profile"
+  ON public.developer_profile;
 DROP POLICY IF EXISTS "Public can read published developer profile"
   ON public.developer_profile;
 CREATE POLICY "Public can read published developer profile"
