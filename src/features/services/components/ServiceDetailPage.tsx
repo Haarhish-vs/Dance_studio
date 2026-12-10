@@ -19,18 +19,16 @@ import {
   type ServiceItem,
 } from "@/features/services/data";
 import ServiceImageGallery from "@/features/services/components/ServiceImageGallery";
+import { createWhatsAppUrl } from "@/lib/whatsapp/message";
 
 const highlightIcons = [Users, BarChart3, GraduationCap, Trophy];
 
 function whatsappHref(serviceName: string) {
-  const phone = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(
-    /\D/g,
-    "",
-  );
-  if (!phone) return "/contact";
-
   const message = `Hello Sri Abinayas, I would like to enquire about ${serviceName} classes.`;
-  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  return (
+    createWhatsAppUrl(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, message) ??
+    "/contact"
+  );
 }
 
 function DetailList({

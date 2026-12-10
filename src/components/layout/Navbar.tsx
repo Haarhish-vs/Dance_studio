@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, Menu, MessageCircle, X } from "lucide-react";
 import { useState } from "react";
+import { createWhatsAppUrl } from "@/lib/whatsapp/message";
 
 const serviceLinks = [
   { href: "/services", label: "Dance & Music Classes" },
@@ -32,13 +33,11 @@ export default function Navbar({
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
-  const phone = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(
-    /\D/g,
-    "",
-  );
-  const whatsappUrl = phone
-    ? `https://wa.me/${phone}?text=${encodeURIComponent("Hello Sri Abinayas, I would like to enquire.")}`
-    : "/contact";
+  const whatsappUrl =
+    createWhatsAppUrl(
+      process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
+      "Hello Sri Abinayas, I would like to enquire.",
+    ) ?? "/contact";
 
   return (
     <header className="site-header">
@@ -164,8 +163,14 @@ export default function Navbar({
             className="site-nav__enquire"
             href={whatsappUrl}
             onClick={() => setMenuOpen(false)}
-            rel={phone ? "noreferrer" : undefined}
-            target={phone ? "_blank" : undefined}
+            rel={
+              whatsappUrl.startsWith("https://wa.me/")
+                ? "noreferrer"
+                : undefined
+            }
+            target={
+              whatsappUrl.startsWith("https://wa.me/") ? "_blank" : undefined
+            }
           >
             <MessageCircle aria-hidden="true" size={16} />
             Enquire Now

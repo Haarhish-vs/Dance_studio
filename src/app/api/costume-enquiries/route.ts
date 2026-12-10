@@ -11,6 +11,10 @@ import {
   SupabaseQueryError,
 } from "@/lib/supabase/query";
 import { costumeEnquirySchema } from "@/lib/validation/costumes";
+import {
+  createWhatsAppUrl,
+  normalizeWhatsAppNumber,
+} from "@/lib/whatsapp/message";
 
 class CostumeUnavailableError extends Error {}
 class WhatsAppConfigurationError extends Error {}
@@ -54,10 +58,10 @@ export async function POST(request: NextRequest) {
       throw new CostumeUnavailableError("This costume is currently unavailable.");
     }
 
-    const whatsappNumber = requireServerEnv(
-      "NEXT_PUBLIC_WHATSAPP_NUMBER",
-    ).replace(/\D/g, "");
-    if (!/^\d{8,15}$/.test(whatsappNumber)) {
+    const whatsappNumber = normalizeWhatsAppNumber(
+      requireServerEnv("NEXT_PUBLIC_WHATSAPP_NUMBER"),
+    );
+    if (!whatsappNumber) {
       throw new WhatsAppConfigurationError();
     }
 
@@ -77,8 +81,8 @@ export async function POST(request: NextRequest) {
       `Rental days: ${rentalDays}`,
       `Customer phone: ${parsed.data.phone_number}`,
     ].join("\n");
-    const whatsappUrl =
-      `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+    const whatsappUrl = createWhatsAppUrl(whatsappNumber, message);
+    if (!whatsappUrl) throw new WhatsAppConfigurationError();
 
     const enquiry = await executeSupabaseQuery(
       supabase

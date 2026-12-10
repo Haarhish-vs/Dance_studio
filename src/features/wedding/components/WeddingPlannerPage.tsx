@@ -17,6 +17,7 @@ import type {
   WeddingPlannerData,
   WeddingWhyItem,
 } from "@/features/wedding/data";
+import { createWhatsAppUrl } from "@/lib/whatsapp/message";
 import WeddingHighlightsCarousel, {
   WeddingImagePlaceholder,
 } from "@/features/wedding/components/WeddingHighlightsCarousel";
@@ -53,14 +54,12 @@ function WhyItem({ item }: { item: WeddingWhyItem }) {
 }
 
 function whatsappHref() {
-  const phone = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(
-    /\D/g,
-    "",
-  );
-  if (!phone) return "/contact";
   const message =
     "Hello Sri Abinayas, I would like to enquire about wedding planning and event arrangements.";
-  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  return (
+    createWhatsAppUrl(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, message) ??
+    "/contact"
+  );
 }
 
 export default function WeddingPlannerPage({

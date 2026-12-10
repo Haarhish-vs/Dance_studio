@@ -21,6 +21,7 @@ import {
   type ServiceItem,
 } from "@/features/services/data";
 import type { ServicesPageData } from "@/features/services/data";
+import { createWhatsAppUrl } from "@/lib/whatsapp/message";
 
 const serviceIcons = {
   "dance-classes": Flower2,
@@ -133,13 +134,12 @@ function CategoryCard({ category }: { category: ServiceCategory }) {
 }
 
 function enquiryHref() {
-  const phone = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(
-    /\D/g,
-    "",
+  return (
+    createWhatsAppUrl(
+      process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
+      "Hello Sri Abinayas, I would like to enquire about your services.",
+    ) ?? "/contact"
   );
-  return phone
-    ? `https://wa.me/${phone}?text=${encodeURIComponent("Hello Sri Abinayas, I would like to enquire about your services.")}`
-    : "/contact";
 }
 
 export default function ServicesPage({ data }: { data: ServicesPageData }) {

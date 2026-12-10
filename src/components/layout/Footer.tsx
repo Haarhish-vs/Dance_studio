@@ -1,6 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin, MessageCircle } from "lucide-react";
+import {
+  createWhatsAppUrl,
+  normalizeWhatsAppNumber,
+} from "@/lib/whatsapp/message";
 
 const quickLinks = [
   { href: "/", label: "Home" },
@@ -21,10 +25,16 @@ const serviceLinks = [
 ];
 
 export default function Footer() {
-  const phone = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(
-    /\D/g,
-    "",
+  const phone = normalizeWhatsAppNumber(
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
   );
+  const whatsappUrl = createWhatsAppUrl(phone);
+  const displayPhone =
+    phone && phone.startsWith("91") && phone.length === 12
+      ? `+91 ${phone.slice(2)}`
+      : phone
+        ? `+${phone}`
+        : "";
   const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "Sri Abinayas";
 
   return (
@@ -70,15 +80,15 @@ export default function Footer() {
 
         <div className="site-footer__column">
           <h2>Contact Us</h2>
-          {phone ? (
+          {phone && whatsappUrl ? (
             <a
               className="site-footer__contact"
-              href={`https://wa.me/${phone}`}
+              href={whatsappUrl}
               rel="noreferrer"
               target="_blank"
             >
               <MessageCircle aria-hidden="true" size={17} />
-              +91 {phone}
+              {displayPhone}
             </a>
           ) : (
             <Link className="site-footer__contact" href="/contact">
