@@ -10,6 +10,11 @@ import { getImageAdjustment, type ImageAdjustment } from "@/lib/images/adjustmen
 type CategoryRow = Database["public"]["Tables"]["video_categories"]["Row"];
 type VideoRow = Database["public"]["Tables"]["videos"]["Row"];
 
+const CATEGORY_COLUMNS =
+  "id, name, slug, description, is_active, sort_order";
+const VIDEO_COLUMNS =
+  "id, title, description, youtube_url, youtube_video_id, thumbnail_url, thumbnail_cloudinary_public_id, category_id, is_featured, is_published, sort_order";
+
 export type VideoCategory = Pick<
   CategoryRow,
   "id" | "name" | "slug" | "description" | "is_active" | "sort_order"
@@ -54,14 +59,14 @@ export async function getVideosData(
     executeSupabaseQuery(
       supabase
         .from("video_categories")
-        .select("*")
+        .select(CATEGORY_COLUMNS)
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true }),
     ),
     executeSupabaseQuery(
       supabase
         .from("videos")
-        .select("*")
+        .select(VIDEO_COLUMNS)
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: true }),
     ),
@@ -82,24 +87,23 @@ export async function getVideosData(
   const categoryById = new Map(
     categories.map((category) => [category.id, category]),
   );
+  const visibleVideoRows = (videoRows as VideoRow[]).filter((video) => {
+    if (includeUnpublished) return true;
+    return (
+      video.is_published === true &&
+      video.category_id !== null &&
+      categoryById.has(video.category_id) &&
+      extractYouTubeVideoId(video.youtube_url) !== null
+    );
+  });
   const adjustmentMap = await getImageAdjustmentMap(
     supabase,
-    (videoRows as VideoRow[]).map((video) => ({
+    visibleVideoRows.map((video) => ({
       cloudinaryPublicId: video.thumbnail_cloudinary_public_id,
       placementKey: "video.thumbnail",
     })),
   );
-  const videos = (videoRows as VideoRow[])
-    .filter((video) => {
-      if (includeUnpublished) return true;
-      return (
-        video.is_published === true &&
-        video.category_id !== null &&
-        categoryById.has(video.category_id) &&
-        extractYouTubeVideoId(video.youtube_url) !== null
-      );
-    })
-    .map(
+  const videos = visibleVideoRows.map(
       (video): Video => ({
         id: video.id,
         title: video.title,

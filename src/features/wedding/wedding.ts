@@ -21,40 +21,52 @@ type ImageRow =
 type HighlightRow =
   Database["public"]["Tables"]["wedding_planner_highlights"]["Row"];
 
+const CONTENT_COLUMNS =
+  "id, hero_title, hero_subtitle, hero_description, hero_image_url, hero_cloudinary_public_id, hero_highlights, services_heading, services_description, highlights_heading, why_heading, why_items, cta_heading, cta_description, cta_button_text, section_visibility";
+const CATEGORY_COLUMNS =
+  "id, name, slug, description, is_active, sort_order";
+const SERVICE_COLUMNS =
+  "id, category_id, name, slug, short_description, description, cover_image_url, cloudinary_public_id, is_featured, is_published, sort_order";
+const IMAGE_COLUMNS =
+  "id, wedding_service_id, image_url, cloudinary_public_id, alt_text, is_primary, sort_order";
+const HIGHLIGHT_COLUMNS =
+  "id, image_url, cloudinary_public_id, alt_text, caption, sort_order, is_published";
+
 export async function getWeddingPlannerData(
   includeUnpublished = false,
 ): Promise<WeddingPlannerData> {
   const supabase = createAdminClient();
-  const contentRow = await executeSupabaseQuery(
-    supabase
-      .from("wedding_planner_content")
-      .select("*")
-      .eq("id", true)
-      .maybeSingle(),
-  );
-  const [categoryRows, allServiceRows, allHighlightRows] = await Promise.all([
-    executeSupabaseQuery(
-      supabase
-        .from("wedding_service_categories")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("name", { ascending: true }),
-    ),
-    executeSupabaseQuery(
-      supabase
-        .from("wedding_services")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("name", { ascending: true }),
-    ),
-    executeSupabaseQuery(
-      supabase
-        .from("wedding_planner_highlights")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: true }),
-    ),
-  ]);
+  const [contentRow, categoryRows, allServiceRows, allHighlightRows] =
+    await Promise.all([
+      executeSupabaseQuery(
+        supabase
+          .from("wedding_planner_content")
+          .select(CONTENT_COLUMNS)
+          .eq("id", true)
+          .maybeSingle(),
+      ),
+      executeSupabaseQuery(
+        supabase
+          .from("wedding_service_categories")
+          .select(CATEGORY_COLUMNS)
+          .order("sort_order", { ascending: true })
+          .order("name", { ascending: true }),
+      ),
+      executeSupabaseQuery(
+        supabase
+          .from("wedding_services")
+          .select(SERVICE_COLUMNS)
+          .order("sort_order", { ascending: true })
+          .order("name", { ascending: true }),
+      ),
+      executeSupabaseQuery(
+        supabase
+          .from("wedding_planner_highlights")
+          .select(HIGHLIGHT_COLUMNS)
+          .order("sort_order", { ascending: true })
+          .order("created_at", { ascending: true }),
+      ),
+    ]);
 
   const categories = (categoryRows as CategoryRow[])
     .filter((category) => includeUnpublished || category.is_active)
@@ -80,7 +92,7 @@ export async function getWeddingPlannerData(
     ? await executeSupabaseQuery(
         supabase
           .from("wedding_service_images")
-          .select("*")
+          .select(IMAGE_COLUMNS)
           .in("wedding_service_id", serviceIds)
           .order("sort_order", { ascending: true })
           .order("created_at", { ascending: true }),

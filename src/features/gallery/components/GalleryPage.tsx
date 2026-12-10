@@ -1,7 +1,7 @@
 "use client";
 
 import { Images, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import AdjustedImage from "@/components/shared/AdjustedImage";
@@ -60,26 +60,100 @@ export default function GalleryPage({
 }) {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const visibleCategories = useMemo(
-    () =>
-      selectedCategory === "all"
-        ? data.categories
-        : data.categories.filter(
-            (category) => category.id === selectedCategory,
-          ),
-    [data.categories, selectedCategory],
+  const [pageData, setPageData] = useState(data);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<10 | 20 | 50>(20);
+  const [search, setSearch] = useState("");
+  const [activeSearch, setActiveSearch] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const isInitialRequest = useRef(true);
+  const pagination = pageData.pagination;
+  const totalPages = Math.max(
+    1,
+    Math.ceil((pagination?.total_items ?? 0) / pageSize),
   );
+  const firstPageNumber = Math.max(1, Math.min(page - 2, totalPages - 4));
+  const visibleCategories =
+    selectedCategory === "all"
+      ? pageData.categories
+      : pageData.categories.filter(
+          (category) => category.id === selectedCategory,
+        );
+  const itemsByCategory = useMemo(() => {
+    const grouped = new Map<string, GalleryItem[]>();
+    for (const item of pageData.items) {
+      if (!item.category_id) continue;
+      const current = grouped.get(item.category_id) ?? [];
+      current.push(item);
+      grouped.set(item.category_id, current);
+    }
+    return grouped;
+  }, [pageData.items]);
   const visibleItems = useMemo(
     () =>
       visibleCategories.flatMap((category) =>
-        data.items
-          .filter((item) => item.category_id === category.id)
+        (itemsByCategory.get(category.id) ?? [])
           .map((item) => ({ category, item })),
       ),
-    [data.items, visibleCategories],
+    [itemsByCategory, visibleCategories],
   );
+  const displayCategories =
+    selectedCategory === "all"
+      ? visibleCategories.filter((category) =>
+          itemsByCategory.has(category.id),
+        )
+      : visibleCategories;
   const activePhoto =
     activeIndex === null ? null : (visibleItems[activeIndex] ?? null);
+
+  useEffect(() => {
+    if (isInitialRequest.current) {
+      isInitialRequest.current = false;
+      return;
+    }
+
+    const controller = new AbortController();
+    const query = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    if (selectedCategory !== "all") {
+      query.set("categoryId", selectedCategory);
+    }
+    if (activeSearch) query.set("search", activeSearch);
+
+    setLoading(true);
+    setError("");
+    fetch(`/api/gallery?${query.toString()}`, { signal: controller.signal })
+      .then(async (response) => {
+        const result: unknown = await response.json();
+        if (!response.ok) {
+          const message =
+            typeof result === "object" &&
+            result !== null &&
+            "error" in result &&
+            typeof result.error === "string"
+              ? result.error
+              : "Unable to load gallery photographs.";
+          throw new Error(message);
+        }
+        setPageData(result as GalleryPageData);
+      })
+      .catch((requestError: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Unable to load gallery photographs.",
+        );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [activeSearch, page, pageSize, selectedCategory]);
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -104,7 +178,7 @@ export default function GalleryPage({
 
   useEffect(() => {
     setActiveIndex(null);
-  }, [selectedCategory]);
+  }, [pageData.items, selectedCategory]);
 
   return (
     <>
@@ -139,12 +213,15 @@ export default function GalleryPage({
                   ? "media-filter media-filter--active"
                   : "media-filter"
               }
-              onClick={() => setSelectedCategory("all")}
+              onClick={() => {
+                setSelectedCategory("all");
+                setPage(1);
+              }}
               type="button"
             >
               All photographs
             </button>
-            {data.categories.map((category) => (
+            {pageData.categories.map((category) => (
               <button
                 aria-pressed={selectedCategory === category.id}
                 className={
@@ -153,7 +230,10 @@ export default function GalleryPage({
                     : "media-filter"
                 }
                 key={category.id}
-                onClick={() => setSelectedCategory(category.id)}
+                onClick={() => {
+                  setSelectedCategory(category.id);
+                  setPage(1);
+                }}
                 type="button"
               >
                 {category.name}
@@ -161,12 +241,60 @@ export default function GalleryPage({
             ))}
           </div>
 
-          {visibleCategories.length > 0 ? (
+          <form
+            aria-label="Search gallery photographs"
+            className="media-gallery-search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setPage(1);
+              setActiveSearch(search.trim());
+            }}
+          >
+            <label>
+              <span>Search photograph titles</span>
+              <input
+                maxLength={100}
+                onChange={(event) => setSearch(event.currentTarget.value)}
+                placeholder="Search titles"
+                value={search}
+              />
+            </label>
+            <button className="media-filter" type="submit">
+              Search
+            </button>
+            <label>
+              <span>Items per page</span>
+              <select
+                onChange={(event) => {
+                  setPageSize(Number(event.currentTarget.value) as 10 | 20 | 50);
+                  setPage(1);
+                }}
+                value={pageSize}
+              >
+                {[10, 20, 50].map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </form>
+
+          {error && (
+            <p className="media-empty" role="alert">
+              {error}
+            </p>
+          )}
+          {loading && (
+            <p className="media-empty" role="status">
+              Loading photographs…
+            </p>
+          )}
+
+          {displayCategories.length > 0 ? (
             <div className="media-category-list">
-              {visibleCategories.map((category) => {
-                const items = data.items.filter(
-                  (item) => item.category_id === category.id,
-                );
+              {displayCategories.map((category) => {
+                const items = itemsByCategory.get(category.id) ?? [];
                 const startIndex = visibleItems.findIndex(
                   (entry) => entry.category.id === category.id,
                 );
@@ -216,8 +344,55 @@ export default function GalleryPage({
           ) : (
             <div className="media-empty">
               <Images aria-hidden="true" size={25} />
-              <p>Gallery collections are being prepared.</p>
+              <p>
+                {pageData.pagination?.total_items === 0
+                  ? "No photographs match this category and search."
+                  : "Gallery collections are being prepared."}
+              </p>
             </div>
+          )}
+          {totalPages > 1 && (
+            <nav aria-label="Gallery pages" className="media-pagination">
+              <button
+                className="media-filter"
+                disabled={page <= 1 || loading}
+                onClick={() => setPage((current) => current - 1)}
+                type="button"
+              >
+                Previous
+              </button>
+              {Array.from(
+                { length: Math.min(5, totalPages) },
+                (_, index) => firstPageNumber + index,
+              )
+                .map((number) => (
+                  <button
+                    aria-current={page === number ? "page" : undefined}
+                    className={
+                      page === number
+                        ? "media-filter media-filter--active"
+                        : "media-filter"
+                    }
+                    disabled={loading}
+                    key={number}
+                    onClick={() => setPage(number)}
+                    type="button"
+                  >
+                    {number}
+                  </button>
+                ))}
+              <button
+                className="media-filter"
+                disabled={page >= totalPages || loading}
+                onClick={() => setPage((current) => current + 1)}
+                type="button"
+              >
+                Next
+              </button>
+              <span aria-live="polite">
+                Page {page} of {totalPages} · {pagination?.total_items ?? 0} photos
+              </span>
+            </nav>
           )}
         </section>
       </main>

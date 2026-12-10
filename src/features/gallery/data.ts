@@ -3,11 +3,17 @@ import "server-only";
 import type { Database } from "@/types/database.types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { executeSupabaseQuery } from "@/lib/supabase/query";
+import { SupabaseQueryError } from "@/lib/supabase/query";
 import { getImageAdjustmentMap } from "@/lib/images/adjustment-data";
 import { getImageAdjustment, type ImageAdjustment } from "@/lib/images/adjustment-types";
 
 type CategoryRow = Database["public"]["Tables"]["gallery_categories"]["Row"];
 type ItemRow = Database["public"]["Tables"]["gallery_items"]["Row"];
+
+const CATEGORY_COLUMNS =
+  "id, name, slug, description, is_active, sort_order";
+const ITEM_COLUMNS =
+  "id, category_id, title, description, image_url, cloudinary_public_id, alt_text, is_featured, is_published, sort_order";
 
 export type GalleryCategory = Pick<
   CategoryRow,
@@ -41,28 +47,32 @@ export type GalleryItem = Pick<
 export type GalleryPageData = {
   categories: GalleryCategory[];
   items: GalleryItem[];
+  pagination?: {
+    page: number;
+    page_size: number;
+    total_items: number;
+  };
+};
+
+export type GalleryPageOptions = {
+  page: number;
+  pageSize: 10 | 20 | 50;
+  categoryId?: string;
+  search?: string;
 };
 
 export async function getGalleryData(
   includeUnpublished = false,
+  pageOptions?: GalleryPageOptions,
 ): Promise<GalleryPageData> {
   const supabase = createAdminClient();
-  const [categoryRows, itemRows] = await Promise.all([
-    executeSupabaseQuery(
-      supabase
-        .from("gallery_categories")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("name", { ascending: true }),
-    ),
-    executeSupabaseQuery(
-      supabase
-        .from("gallery_items")
-        .select("*")
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: true }),
-    ),
-  ]);
+  const categoryRows = await executeSupabaseQuery(
+    supabase
+      .from("gallery_categories")
+      .select(CATEGORY_COLUMNS)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true }),
+  );
 
   const categories = (categoryRows as CategoryRow[])
     .filter((category) => includeUnpublished || category.is_active === true)
@@ -76,25 +86,76 @@ export async function getGalleryData(
         sort_order: category.sort_order ?? 0,
       }),
     );
+  const categoryIds = categories.map((category) => category.id);
+  if (!includeUnpublished && categoryIds.length === 0) {
+    return {
+      categories,
+      items: [],
+      ...(pageOptions
+        ? {
+            pagination: {
+              page: pageOptions.page,
+              page_size: pageOptions.pageSize,
+              total_items: 0,
+            },
+          }
+        : {}),
+    };
+  }
+
+  let itemsQuery = supabase
+    .from("gallery_items")
+    .select(ITEM_COLUMNS, pageOptions ? { count: "exact" } : undefined)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (!includeUnpublished) {
+    itemsQuery = itemsQuery
+      .eq("is_published", true)
+      .in("category_id", categoryIds);
+  }
+  if (pageOptions?.categoryId) {
+    itemsQuery = itemsQuery.eq("category_id", pageOptions.categoryId);
+  }
+  const search = pageOptions?.search?.trim();
+  if (search) {
+    itemsQuery = itemsQuery.ilike("title", `%${search}%`);
+  }
+
+  let totalItems: number | null = null;
+  let itemRows: ItemRow[];
+  if (pageOptions) {
+    const from = (pageOptions.page - 1) * pageOptions.pageSize;
+    const { data, error, count } = await itemsQuery.range(
+      from,
+      from + pageOptions.pageSize - 1,
+    );
+    if (error) throw new SupabaseQueryError(error.code);
+    if (!data) throw new Error("Supabase returned incomplete gallery items.");
+    itemRows = data as ItemRow[];
+    totalItems = count ?? 0;
+  } else {
+    const result = await executeSupabaseQuery(itemsQuery);
+    itemRows = result as ItemRow[];
+  }
   const categoryById = new Map(
     categories.map((category) => [category.id, category]),
   );
+  const visibleItemRows = itemRows.filter(
+    (item) =>
+      includeUnpublished ||
+      (item.is_published === true &&
+        item.category_id !== null &&
+        categoryById.has(item.category_id)),
+  );
   const adjustmentMap = await getImageAdjustmentMap(
     supabase,
-    (itemRows as ItemRow[]).map((item) => ({
+    visibleItemRows.map((item) => ({
       cloudinaryPublicId: item.cloudinary_public_id,
       placementKey: "gallery.photo",
     })),
   );
-  const items = (itemRows as ItemRow[])
-    .filter(
-      (item) =>
-        includeUnpublished ||
-        (item.is_published === true &&
-          item.category_id !== null &&
-          categoryById.has(item.category_id)),
-    )
-    .map(
+  const items = visibleItemRows.map(
       (item): GalleryItem => ({
         id: item.id,
         category_id: item.category_id,
@@ -117,5 +178,17 @@ export async function getGalleryData(
       }),
     );
 
-  return { categories, items };
+  return {
+    categories,
+    items,
+    ...(pageOptions
+      ? {
+          pagination: {
+            page: pageOptions.page,
+            page_size: pageOptions.pageSize,
+            total_items: totalItems ?? 0,
+          },
+        }
+      : {}),
+  };
 }

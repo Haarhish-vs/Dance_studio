@@ -5,7 +5,6 @@ import {
   type CloudinaryFolderKey,
 } from "@/config/cloudinary-folders";
 import {
-  isCostumeCollectionType,
   type CostumeCollectionType,
 } from "@/features/costumes/data";
 import { deleteCloudinaryImage } from "@/lib/cloudinary/delete";
@@ -91,15 +90,6 @@ async function cleanupImage(
     });
     return "Content was saved, but an old Cloudinary image could not be deleted.";
   }
-}
-
-async function cleanupImages(
-  entries: Array<{ publicId: string | null; folder: CloudinaryFolderKey | null }>,
-) {
-  const warnings = await Promise.all(
-    entries.map(({ publicId, folder }) => cleanupImage(publicId, folder)),
-  );
-  return warnings.find(Boolean) ?? null;
 }
 
 async function authorize(request: NextRequest) {

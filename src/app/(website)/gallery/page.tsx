@@ -9,6 +9,6 @@ export const metadata = {
 };
 
 export default async function GalleryRoute() {
-  const data = await getGalleryData();
+  const data = await getGalleryData(false, { page: 1, pageSize: 20 });
   return <GalleryPage data={data} />;
 }

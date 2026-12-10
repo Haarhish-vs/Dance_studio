@@ -10,7 +10,6 @@ import {
   isManagedServiceCategory,
 } from "@/features/services/data";
 import { CORE_SERVICE_DEFAULTS } from "@/features/home/data";
-import type { Database } from "@/types/database.types";
 import { deleteCloudinaryImage } from "@/lib/cloudinary/delete";
 import { isSameOriginRequest } from "@/lib/auth/origin";
 import { getAdminSession } from "@/lib/auth/session";
@@ -31,7 +30,6 @@ import {
 type CreateInput = ReturnType<typeof serviceCreateSchema.parse>;
 type UpdateInput = ReturnType<typeof serviceUpdateSchema.parse>;
 type DeleteInput = ReturnType<typeof serviceDeleteSchema.parse>;
-type AchievementRow = Database["public"]["Tables"]["achievements"]["Row"];
 type ImageReference = {
   imageUrl: string | null;
   publicId: string | null;

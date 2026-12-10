@@ -19,6 +19,13 @@ type AchievementRow =
 type ImageRow =
   Database["public"]["Tables"]["achievement_images"]["Row"];
 
+const CATEGORY_COLUMNS =
+  "id, name, slug, description, is_active, sort_order";
+const ACHIEVEMENT_COLUMNS =
+  "id, category_id, title, description, supporting_text, recognition_details, awarding_body, recipient_name, achievement_date, year, cover_image_url, cloudinary_public_id, is_featured, is_published, sort_order";
+const IMAGE_COLUMNS =
+  "id, achievement_id, image_url, cloudinary_public_id, alt_text, sort_order";
+
 export async function getAchievementsData(
   includeUnpublished = false,
 ): Promise<AchievementsPageData> {
@@ -27,14 +34,14 @@ export async function getAchievementsData(
     executeSupabaseQuery(
       supabase
         .from("achievement_categories")
-        .select("*")
+        .select(CATEGORY_COLUMNS)
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true }),
     ),
     executeSupabaseQuery(
       supabase
         .from("achievements")
-        .select("*")
+        .select(ACHIEVEMENT_COLUMNS)
         .order("sort_order", { ascending: true })
         .order("year", { ascending: false }),
     ),
@@ -65,7 +72,7 @@ export async function getAchievementsData(
     ? await executeSupabaseQuery(
         supabase
           .from("achievement_images")
-          .select("*")
+          .select(IMAGE_COLUMNS)
           .in("achievement_id", achievementIds)
           .order("sort_order", { ascending: true })
           .order("created_at", { ascending: true }),

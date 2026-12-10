@@ -629,13 +629,14 @@ export default function ImageUploader({
                   <label className="image-adjustment-control">
                     Aspect ratio
                     <select
-                      onChange={(event) =>
+                      onChange={(event) => {
+                        const selectedRatio = event.currentTarget
+                          .value as ImageAspectRatio;
                         setDraft((current) => ({
                           ...current,
-                          aspectRatio: event.currentTarget
-                            .value as ImageAspectRatio,
-                        }))
-                      }
+                          aspectRatio: selectedRatio,
+                        }));
+                      }}
                       value={draft.aspectRatio}
                     >
                       {IMAGE_ASPECT_RATIOS.map((ratio) => (

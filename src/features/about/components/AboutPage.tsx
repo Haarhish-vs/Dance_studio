@@ -12,7 +12,6 @@ import {
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import AdjustedImage from "@/components/shared/AdjustedImage";
-import { ABOUT_SECTION_DEFINITIONS } from "@/features/about/data";
 import type {
   AboutLeader,
   AboutPageData,

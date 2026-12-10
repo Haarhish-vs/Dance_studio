@@ -26,7 +26,8 @@ export default function Navbar({
     | "services"
     | "achievements"
     | "gallery"
-    | "videos";
+    | "videos"
+    | "contact";
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
@@ -152,7 +153,8 @@ export default function Navbar({
             </div>
           </div>
           <Link
-            className="site-nav__link"
+            aria-current={activePage === "contact" ? "page" : undefined}
+            className={`site-nav__link${activePage === "contact" ? " site-nav__link--active" : ""}`}
             href="/contact"
             onClick={() => setMenuOpen(false)}
           >

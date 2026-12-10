@@ -6,11 +6,9 @@ import {
   Flower2,
   Heart,
   Music2,
-  Scissors,
   Shield,
   Shirt,
   Sparkles,
-  UserRound,
   WandSparkles,
   type LucideIcon,
 } from "lucide-react";
@@ -19,20 +17,8 @@ import AdjustedImage from "@/components/shared/AdjustedImage";
 import { HOMEPAGE_QUICK_LINKS } from "@/features/home/data";
 import type {
   HomepageData,
-  HomepageLeader,
   HomepageService,
 } from "@/features/home/services/homepage";
-
-const quickLinkIcons: Record<(typeof HOMEPAGE_QUICK_LINKS)[number]["icon"], LucideIcon> =
-  {
-    dance: Flower2,
-    music: Music2,
-    shield: Shield,
-    needle: Scissors,
-    heart: Heart,
-    costume: WandSparkles,
-    lotus: Sparkles,
-  };
 
 const serviceIcons: Record<string, LucideIcon> = {
   "dance-classes": Flower2,
@@ -51,37 +37,6 @@ const serviceLinks: Record<string, string> = {
   "fancy-dress-rental": "/fancy-dress",
   "bharatham-costumes": "/bharatham-costumes",
 };
-
-function LeadershipPortrait({
-  leader,
-  side,
-}: {
-  leader: HomepageLeader;
-  side: "left" | "right";
-}) {
-  return (
-    <div className={`leadership-portrait leadership-portrait--${side}`}>
-      <div className="leadership-portrait__image">
-        {leader.image_url ? (
-          <AdjustedImage
-            adjustments={leader.image_adjustments}
-            alt={leader.full_name || leader.designation}
-            src={leader.image_url}
-          />
-        ) : (
-          <div className="leadership-portrait__placeholder">
-            <UserRound aria-hidden="true" size={72} strokeWidth={1} />
-            <span>Portrait coming soon</span>
-          </div>
-        )}
-      </div>
-      <div className="leadership-portrait__caption">
-        {leader.full_name && <span>{leader.full_name}</span>}
-        <strong>{leader.designation}</strong>
-      </div>
-    </div>
-  );
-}
 
 function ServiceCard({ service }: { service: HomepageService }) {
   const Icon = serviceIcons[service.slug] ?? Sparkles;
@@ -122,62 +77,44 @@ export default function HomePage({ data }: { data: HomepageData }) {
       <main>
         {data.hero.is_active && (
           <section aria-labelledby="home-title" className="home-hero" id="home">
-            <div aria-hidden="true" className="home-hero__glow" />
-            {data.hero.image_url && (
-              <AdjustedImage
-                adjustments={data.hero.image_adjustments}
-                alt=""
-                aria-hidden="true"
-                className="home-hero__banner-image"
-                src={data.hero.image_url}
+            <h1 className="sr-only" id="home-title">
+              {data.hero.title}
+            </h1>
+            <div className="home-hero__artwork">
+              <Image
+                alt="Sri Abinayas dance studio: where art meets tradition and excellence, featuring the studio directors and programs."
+                className="home-hero__image"
+                height={480}
+                priority
+                sizes="100vw"
+                src="/images/homepage/sri-abinayas-home-hero.png"
+                width={832}
               />
-            )}
-            <div className="home-hero__main">
-              <LeadershipPortrait
-                leader={data.leaders[0]}
-                side="left"
+              <Link
+                aria-label={data.hero.button_text || "Explore Our Services"}
+                className="home-hero__hotspot home-hero__hotspot--services"
+                href={data.hero.button_link}
               />
-              <div className="home-hero__center">
-                <Image
-                  alt="Sri Abinayas Dance Studio"
-                  className="home-hero__logo"
-                  height={224}
-                  priority
-                  src="/images/brand/Dance_logo.jpg"
-                  width={224}
-                />
-                <p className="home-hero__eyebrow">{data.hero.subtitle}</p>
-                <h1 id="home-title">{data.hero.title}</h1>
-                <p className="home-hero__description">{data.hero.description}</p>
-                <div className="home-hero__actions">
-                  <Link className="button-gold" href={data.hero.button_link}>
-                    {data.hero.button_text} <ArrowRight size={16} />
+              <Link
+                aria-label="Watch Our Work"
+                className="home-hero__hotspot home-hero__hotspot--videos"
+                href="/videos"
+              />
+              <nav
+                aria-label="Explore our programs"
+                className="home-hero__program-hotspots"
+              >
+                {HOMEPAGE_QUICK_LINKS.map((item) => (
+                  <Link
+                    aria-label={item.label}
+                    href={item.href}
+                    key={item.label}
+                  >
+                    {item.label}
                   </Link>
-                  <Link className="button-outline" href="/videos">
-                    <span className="button-outline__play">
-                      <span aria-hidden="true">▶</span>
-                    </span>
-                    Watch Our Work
-                  </Link>
-                </div>
-              </div>
-              <LeadershipPortrait
-                leader={data.leaders[1]}
-                side="right"
-              />
+                ))}
+              </nav>
             </div>
-            <nav aria-label="Explore our programs" className="home-quick-links">
-              {HOMEPAGE_QUICK_LINKS.map((item) => {
-                const Icon = quickLinkIcons[item.icon];
-
-                return (
-                  <Link href={item.href} key={item.label}>
-                    <Icon aria-hidden="true" size={24} strokeWidth={1.5} />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
           </section>
         )}
 
