@@ -84,17 +84,6 @@ export default async function SoftwareDigitalSolutionsPage() {
                 );
               })}
             </ul>
-            <a
-              className="button-gold software-hero__cta"
-              href={contactHref}
-              rel={contactHref.startsWith("https://") ? "noreferrer" : undefined}
-              target={
-                contactHref.startsWith("https://") ? "_blank" : undefined
-              }
-            >
-              Hire Me
-              <ArrowUpRight aria-hidden="true" size={17} />
-            </a>
           </div>
           <div className="software-hero__visual">
             {developer.banner_image_url ? (
@@ -172,7 +161,7 @@ export default async function SoftwareDigitalSolutionsPage() {
                     contactHref.startsWith("https://") ? "_blank" : undefined
                   }
                 >
-                  Hire Me
+                  Query
                   <ArrowUpRight aria-hidden="true" size={16} />
                 </a>
               </div>
