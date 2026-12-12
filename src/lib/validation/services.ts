@@ -9,6 +9,7 @@ const nullableText = (max: number) =>
     .string()
     .trim()
     .max(max)
+    .nullable()
     .transform((value) => value || null);
 const categoryFields = {
   name: z.string().trim().min(1).max(120),
