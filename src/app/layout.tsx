@@ -1,4 +1,5 @@
 import { Inter, Playfair_Display } from "next/font/google";
+import LoadingFeedback from "@/components/shared/LoadingFeedback";
 import "./globals.css";
 
 const inter = Inter({
@@ -19,6 +20,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable} ${playfairDisplay.variable}`}>
+        <LoadingFeedback />
         {children}
       </body>
     </html>

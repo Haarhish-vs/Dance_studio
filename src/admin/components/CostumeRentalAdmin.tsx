@@ -533,7 +533,7 @@ export default function CostumeRentalAdmin({
           warning ??
           (costume.is_published
             ? "Costume saved and published."
-            : "Costume saved as a draft."),
+            : "Costume saved as a draft. Enable “Published on collection page” and save to show it in its category."),
       });
     } catch (error) {
       setNotice({
@@ -1566,7 +1566,7 @@ export default function CostumeRentalAdmin({
                   )}
 
                   <div className="costume-admin__actions">
-                    {costume.id && (
+                    {costume.id && costume.is_published && (
                       <Link
                         className="costume-admin__small-action"
                         href={`${linkedCategory?.collection_type === "bharatham_costumes" ? "/bharatham-costumes" : "/fancy-dress"}/${encodeURIComponent(costume.slug)}`}
@@ -1574,6 +1574,11 @@ export default function CostumeRentalAdmin({
                       >
                         Preview page <ExternalLink aria-hidden="true" size={14} />
                       </Link>
+                    )}
+                    {costume.id && !costume.is_published && (
+                      <span className="costume-admin__helper">
+                        Publish this costume to preview its public page.
+                      </span>
                     )}
                     <button
                       className="costume-admin__delete"
