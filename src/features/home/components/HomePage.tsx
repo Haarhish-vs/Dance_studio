@@ -141,12 +141,15 @@ export default function HomePage({ data }: { data: HomepageData }) {
           className="home-achievements"
           href="/achievements"
         >
-          <img
+          <Image
             alt=""
             aria-hidden="true"
             className="home-achievements__art"
+            height={724}
             loading="lazy"
+            sizes="100vw"
             src="/achievementbanner/achievementbanner.png"
+            width={2172}
           />
         </Link>
 

@@ -259,6 +259,8 @@ export default function CostumeCollectionPage({
                 adjustments={heroAdjustments}
                 alt=""
                 aria-hidden="true"
+                priority
+                sizes="(max-width: 640px) 100vw, 50vw"
                 src={heroImage}
               />
             )}

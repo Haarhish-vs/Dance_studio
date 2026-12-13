@@ -188,37 +188,36 @@ async function loadServices(
   const visibleServices = (serviceRows as ServiceRow[]).filter(
     (service) => includeUnpublished || service.is_published === true,
   );
-  const imageRows = visibleServices.length
-    ? await executeSupabaseQuery(
-        supabase
-          .from("service_images")
-          .select(IMAGE_COLUMNS)
-          .in(
-            "service_id",
-            visibleServices.map((service) => service.id),
-          )
-          .order("sort_order", { ascending: true })
-          .order("created_at", { ascending: true }),
-      )
-    : [];
+  const [imageRows, achievementRows] = visibleServices.length
+    ? await Promise.all([
+        executeSupabaseQuery(
+          supabase
+            .from("service_images")
+            .select(IMAGE_COLUMNS)
+            .in(
+              "service_id",
+              visibleServices.map((service) => service.id),
+            )
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: true }),
+        ),
+        executeSupabaseQuery(
+          supabase
+            .from("achievements")
+            .select(ACHIEVEMENT_COLUMNS)
+            .in(
+              "service_id",
+              visibleServices.map((service) => service.id),
+            )
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: true }),
+        ),
+      ])
+    : [[], []];
 
   if (!imageRows) {
     throw new Error("Supabase returned incomplete service images.");
   }
-
-  const achievementRows = visibleServices.length
-    ? await executeSupabaseQuery(
-        supabase
-          .from("achievements")
-          .select(ACHIEVEMENT_COLUMNS)
-          .in(
-            "service_id",
-            visibleServices.map((service) => service.id),
-          )
-          .order("sort_order", { ascending: true })
-          .order("created_at", { ascending: true }),
-      )
-    : [];
   if (!achievementRows) {
     throw new Error("Supabase returned incomplete service achievements.");
   }

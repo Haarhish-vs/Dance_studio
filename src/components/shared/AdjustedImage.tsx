@@ -1,4 +1,5 @@
-import type { CSSProperties, ImgHTMLAttributes } from "react";
+import Image, { type ImageProps } from "next/image";
+import type { CSSProperties } from "react";
 import type { ImageAdjustment } from "@/lib/images/adjustment-types";
 
 type AdjustmentStyle = CSSProperties & {
@@ -12,11 +13,16 @@ type AdjustmentStyle = CSSProperties & {
 };
 
 type AdjustedImageProps = Omit<
-  ImgHTMLAttributes<HTMLImageElement>,
-  "style"
+  ImageProps,
+  "alt" | "height" | "sizes" | "src" | "style" | "width"
 > & {
+  alt: string;
   adjustments?: ImageAdjustment | null;
+  height?: number;
+  sizes?: string;
+  src: string;
   style?: CSSProperties;
+  width?: number;
 };
 
 function aspectRatioCss(aspectRatio: ImageAdjustment["aspectRatio"]) {
@@ -28,11 +34,23 @@ function aspectRatioCss(aspectRatio: ImageAdjustment["aspectRatio"]) {
 export default function AdjustedImage({
   adjustments,
   className,
+  height = 900,
+  sizes = "(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 33vw",
+  width = 1200,
   style,
   ...imageProps
 }: AdjustedImageProps) {
   if (!adjustments) {
-    return <img {...imageProps} className={className} style={style} />;
+    return (
+      <Image
+        {...imageProps}
+        className={className}
+        height={height}
+        sizes={sizes}
+        style={style}
+        width={width}
+      />
+    );
   }
 
   const aspectRatio = aspectRatioCss(adjustments.aspectRatio);
@@ -49,10 +67,13 @@ export default function AdjustedImage({
   };
 
   return (
-    <img
+    <Image
       {...imageProps}
       className={["sa-image-adjusted", className].filter(Boolean).join(" ")}
+      height={height}
+      sizes={sizes}
       style={adjustmentStyle}
+      width={width}
     />
   );
 }

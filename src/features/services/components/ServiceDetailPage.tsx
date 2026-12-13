@@ -136,6 +136,8 @@ export default function ServiceDetailPage({
                     service.image_adjustments
                   }
                   alt={service.name}
+                  priority
+                  sizes="(max-width: 640px) 100vw, 50vw"
                   src={image}
                 />
               ) : (

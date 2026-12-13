@@ -1,5 +1,7 @@
 "use client";
 
+import NextImage from "next/image";
+import Link from "next/link";
 import {
   ArrowDown,
   ArrowUp,
@@ -763,9 +765,9 @@ export default function WeddingPlannerAdmin({
     <main className="wedding-admin">
       <div className="wedding-admin__top">
         <div>
-          <a className="wedding-admin__back" href="/admin/dashboard">
+          <Link className="wedding-admin__back" href="/admin/dashboard">
             ← Admin dashboard
-          </a>
+          </Link>
           <p>Page management</p>
           <h1>Wedding Planner</h1>
           <span>
@@ -1416,7 +1418,13 @@ export default function WeddingPlannerAdmin({
                       </div>
                       {service.images.map((image, index) => (
                         <div className="wedding-admin__gallery-row" key={image.id}>
-                          <img alt={image.alt_text ?? service.name} src={image.image_url} />
+                          <NextImage
+                            alt={image.alt_text ?? service.name}
+                            height={230}
+                            sizes="(max-width: 640px) 100vw, 320px"
+                            src={image.image_url}
+                            width={320}
+                          />
                           <div>
                             <ImageUploader
                               aspectRatio="3:2"
@@ -1638,9 +1646,12 @@ export default function WeddingPlannerAdmin({
               {highlights.map((highlight, index) => (
                 <article className="wedding-admin__card" key={highlight.id}>
                   <div className="wedding-admin__highlight-row">
-                    <img
+                    <NextImage
                       alt={highlight.alt_text ?? "Wedding highlight"}
+                      height={230}
+                      sizes="(max-width: 640px) 100vw, 320px"
                       src={highlight.image_url}
+                      width={320}
                     />
                     <div className="wedding-admin__content-grid">
                       <ImageUploader

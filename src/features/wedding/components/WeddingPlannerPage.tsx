@@ -96,6 +96,8 @@ export default function WeddingPlannerPage({
                 <AdjustedImage
                   adjustments={content.hero_image_adjustments}
                   alt="Wedding stage arranged by Sri Abinayas"
+                  priority
+                  sizes="(max-width: 640px) 100vw, 50vw"
                   src={content.hero_image_url}
                 />
               ) : (

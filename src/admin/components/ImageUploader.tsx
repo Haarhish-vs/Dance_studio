@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import {
   ImagePlus,
   LoaderCircle,
@@ -514,10 +515,14 @@ export default function ImageUploader({
         )}
       </div>
       {value ? (
-        <img
+        <NextImage
           alt={`${label} preview`}
           className="h-36 w-full rounded-lg border border-border object-cover"
+          height={800}
           src={value}
+          sizes="(max-width: 640px) 100vw, 320px"
+          unoptimized={value.startsWith("blob:") || value.startsWith("data:")}
+          width={1200}
         />
       ) : (
         <div className="image-adjustment-empty">
@@ -613,11 +618,14 @@ export default function ImageUploader({
                   onPointerUp={stopDrag}
                   style={previewStyle}
                 >
-                  <img
+                  <NextImage
                     alt={`${label} crop preview`}
                     draggable={false}
+                    height={900}
                     src={editing.imageUrl}
+                    sizes="100vw"
                     style={previewImageStyle}
+                    width={1600}
                   />
                 </div>
                 <div className="image-adjustment-preview__meta">

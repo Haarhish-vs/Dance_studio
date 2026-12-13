@@ -1,13 +1,13 @@
 "use client";
 
 import { Play, Video as VideoIcon } from "lucide-react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import AdjustedImage from "@/components/shared/AdjustedImage";
 import type { VideosPageData, Video } from "@/features/videos/data";
 
-function VideoCard({ video }: { video: Video }) {
+const VideoCard = memo(function VideoCard({ video }: { video: Video }) {
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
@@ -50,7 +50,7 @@ function VideoCard({ video }: { video: Video }) {
       </div>
     </article>
   );
-}
+});
 
 export default function VideosPage({ data }: { data: VideosPageData }) {
   const [selectedCategory, setSelectedCategory] = useState("all");

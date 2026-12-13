@@ -2,6 +2,7 @@
 
 import { Plus, Save, Trash2, ArrowDown, ArrowUp } from "lucide-react";
 import { useState } from "react";
+import Link from "next/link";
 import ImageUploader from "@/admin/components/ImageUploader";
 import type {
   Achievement,
@@ -521,9 +522,9 @@ export default function AchievementsAdmin({
               Enter verified details only. Unpublished items remain private.
             </p>
           </div>
-          <a className="achievement-admin-public-link" href="/achievements">
+          <Link className="achievement-admin-public-link" href="/achievements">
             View public page
-          </a>
+          </Link>
         </header>
 
         {notice && (

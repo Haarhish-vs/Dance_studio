@@ -1,7 +1,7 @@
 "use client";
 
 import { Images, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import AdjustedImage from "@/components/shared/AdjustedImage";
@@ -11,14 +11,16 @@ import type {
   GalleryPageData,
 } from "@/features/gallery/data";
 
-function GalleryPhotoCard({
+const GalleryPhotoCard = memo(function GalleryPhotoCard({
   category,
+  index,
   item,
   onOpen,
 }: {
   category: GalleryCategory;
+  index: number;
   item: GalleryItem;
-  onOpen: () => void;
+  onOpen: (index: number) => void;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
   const alt = item.alt_text || item.title || category.name;
@@ -27,7 +29,7 @@ function GalleryPhotoCard({
     <button
       aria-label={`View ${item.title || category.name} photograph`}
       className="media-gallery-card"
-      onClick={onOpen}
+      onClick={() => onOpen(index)}
       type="button"
     >
       {imageFailed ? (
@@ -51,7 +53,7 @@ function GalleryPhotoCard({
       </span>
     </button>
   );
-}
+});
 
 export default function GalleryPage({
   data,
@@ -74,12 +76,15 @@ export default function GalleryPage({
     Math.ceil((pagination?.total_items ?? 0) / pageSize),
   );
   const firstPageNumber = Math.max(1, Math.min(page - 2, totalPages - 4));
-  const visibleCategories =
-    selectedCategory === "all"
-      ? pageData.categories
-      : pageData.categories.filter(
-          (category) => category.id === selectedCategory,
-        );
+  const visibleCategories = useMemo(
+    () =>
+      selectedCategory === "all"
+        ? pageData.categories
+        : pageData.categories.filter(
+            (category) => category.id === selectedCategory,
+          ),
+    [pageData.categories, selectedCategory],
+  );
   const itemsByCategory = useMemo(() => {
     const grouped = new Map<string, GalleryItem[]>();
     for (const item of pageData.items) {
@@ -98,12 +103,18 @@ export default function GalleryPage({
       ),
     [itemsByCategory, visibleCategories],
   );
-  const displayCategories =
-    selectedCategory === "all"
-      ? visibleCategories.filter((category) =>
-          itemsByCategory.has(category.id),
-        )
-      : visibleCategories;
+  const displayCategories = useMemo(
+    () =>
+      selectedCategory === "all"
+        ? visibleCategories.filter((category) =>
+            itemsByCategory.has(category.id),
+          )
+        : visibleCategories,
+    [itemsByCategory, selectedCategory, visibleCategories],
+  );
+  const openPhoto = useCallback((index: number) => {
+    setActiveIndex(index);
+  }, []);
   const activePhoto =
     activeIndex === null ? null : (visibleItems[activeIndex] ?? null);
 
@@ -322,9 +333,10 @@ export default function GalleryPage({
                         {items.map((item, index) => (
                           <GalleryPhotoCard
                             category={category}
+                            index={startIndex + index}
                             item={item}
                             key={item.id}
-                            onOpen={() => setActiveIndex(startIndex + index)}
+                            onOpen={openPhoto}
                           />
                         ))}
                       </div>

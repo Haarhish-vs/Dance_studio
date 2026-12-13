@@ -27,6 +27,8 @@ function AboutHero({ section }: { section: AboutSection }) {
           alt=""
           aria-hidden="true"
           className="about-hero__background"
+          priority
+          sizes="100vw"
           src={section.image_url}
         />
       )}
