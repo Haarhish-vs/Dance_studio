@@ -37,6 +37,52 @@ body {
   font-family: var(--font-inter), sans-serif;
 }
 
+.interaction-loading-indicator {
+  position: fixed;
+  z-index: 2000;
+  top: 14px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid rgb(212 175 55 / 42%);
+  border-radius: 999px;
+  background: #100d08;
+  padding: 9px 14px;
+  box-shadow: 0 8px 26px rgb(0 0 0 / 35%);
+  color: var(--ivory);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.interaction-loading-indicator__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgb(212 175 55 / 30%);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: interaction-loading-spin 700ms linear infinite;
+}
+
+@keyframes interaction-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .interaction-loading-indicator {
+    top: 9px;
+    right: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interaction-loading-indicator__spinner {
+    animation-duration: 1.6s;
+  }
+}
+
 h1,
 h2,
 h3,
