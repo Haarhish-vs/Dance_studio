@@ -1,9 +1,5 @@
+import PageLoadingSkeleton from "@/components/shared/PageLoadingSkeleton";
+
 export default function AchievementsLoading() {
-  return (
-    <main aria-label="Loading achievements" className="achievements-loading">
-      <div />
-      <div />
-      <div />
-    </main>
-  );
+  return <PageLoadingSkeleton />;
 }

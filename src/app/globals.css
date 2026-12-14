@@ -40,8 +40,6 @@ body {
 .interaction-loading-indicator {
   position: fixed;
   z-index: 2000;
-  top: 14px;
-  right: 14px;
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -72,8 +70,7 @@ body {
 
 @media (max-width: 480px) {
   .interaction-loading-indicator {
-    top: 9px;
-    right: 9px;
+    max-width: calc(100vw - 16px);
   }
 }
 
@@ -81,6 +78,18 @@ body {
   .interaction-loading-indicator__spinner {
     animation-duration: 1.6s;
   }
+}
+
+.navigation-loading-overlay {
+  position: fixed;
+  z-index: 1500;
+  inset: 0;
+  overflow: auto;
+  background: var(--ivory);
+}
+
+.navigation-loading-overlay .services-loading {
+  min-height: 100dvh;
 }
 
 h1,

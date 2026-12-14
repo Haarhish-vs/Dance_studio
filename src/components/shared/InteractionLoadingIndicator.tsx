@@ -1,25 +1,46 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import PageLoadingSkeleton from "@/components/shared/PageLoadingSkeleton";
 
 function InteractionLoadingIndicatorContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
   const [visible, setVisible] = useState(false);
+  const [navigationPending, setNavigationPending] = useState(false);
+  const [position, setPosition] = useState({ top: 8, left: 8 });
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navigationTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const observer = useRef<MutationObserver | null>(null);
+  const navigationPendingRef = useRef(false);
 
-  const stopObserving = useCallback(() => {
-    if (timeout.current) clearTimeout(timeout.current);
-    observer.current?.disconnect();
-    timeout.current = null;
-    observer.current = null;
+  const showNavigation = useCallback(() => {
+    if (navigationTimeout.current) clearTimeout(navigationTimeout.current);
+    navigationPendingRef.current = true;
     setVisible(false);
+    setNavigationPending(true);
+    navigationTimeout.current = setTimeout(() => {
+      navigationPendingRef.current = false;
+      setNavigationPending(false);
+      navigationTimeout.current = null;
+    }, 8000);
   }, []);
 
-  const showFor = useCallback((duration: number) => {
+  const showFor = useCallback((duration: number, control: HTMLElement) => {
+    const bounds = control.getBoundingClientRect();
+    setPosition({
+      top: Math.max(8, Math.min(bounds.top - 44, window.innerHeight - 44)),
+      left: Math.max(
+        8,
+        Math.min(
+          bounds.left + bounds.width / 2 - 60,
+          window.innerWidth - 132,
+        ),
+      ),
+    });
     if (timeout.current) clearTimeout(timeout.current);
     observer.current?.disconnect();
     observer.current = null;
@@ -31,11 +52,28 @@ function InteractionLoadingIndicatorContent() {
   }, []);
 
   useEffect(() => {
-    stopObserving();
-  }, [pathname, queryString, stopObserving]);
+    if (!navigationPendingRef.current) return;
+    if (navigationTimeout.current) clearTimeout(navigationTimeout.current);
+    navigationTimeout.current = setTimeout(() => {
+      navigationPendingRef.current = false;
+      setNavigationPending(false);
+      navigationTimeout.current = null;
+    }, 350);
+  }, [pathname, queryString]);
 
   const showForControl = useCallback(
     (control: HTMLElement) => {
+      const bounds = control.getBoundingClientRect();
+      setPosition({
+        top: Math.max(8, Math.min(bounds.top - 44, window.innerHeight - 44)),
+        left: Math.max(
+          8,
+          Math.min(
+            bounds.left + bounds.width / 2 - 60,
+            window.innerWidth - 132,
+          ),
+        ),
+      });
       if (timeout.current) clearTimeout(timeout.current);
       observer.current?.disconnect();
       observer.current = null;
@@ -49,7 +87,7 @@ function InteractionLoadingIndicatorContent() {
             control.disabled
           )
         ) {
-          showFor(650);
+          showFor(650, control);
           return;
         }
 
@@ -66,10 +104,15 @@ function InteractionLoadingIndicatorContent() {
           attributes: true,
           attributeFilter: ["disabled"],
         });
-        timeout.current = setTimeout(stopObserving, 15000);
+        timeout.current = setTimeout(() => {
+          controlObserver.disconnect();
+          observer.current = null;
+          setVisible(false);
+          timeout.current = null;
+        }, 15000);
       }, 0);
     },
-    [showFor, stopObserving],
+    [showFor],
   );
 
   useEffect(() => {
@@ -79,17 +122,22 @@ function InteractionLoadingIndicatorContent() {
 
       const link = target.closest("a[href]");
       if (link instanceof HTMLAnchorElement && !link.hasAttribute("download")) {
-        if (link.target && link.target !== "_self") {
-          showFor(650);
-          return;
-        }
-
         const destination = new URL(link.href, window.location.href);
         const changesLocation =
-          destination.origin !== window.location.origin ||
           destination.pathname !== window.location.pathname ||
           destination.search !== window.location.search;
-        showFor(changesLocation ? 8000 : 650);
+        if (
+          !link.target &&
+          destination.origin === window.location.origin &&
+          changesLocation
+        ) {
+          showNavigation();
+        } else if (
+          (link.target && link.target !== "_self") ||
+          destination.origin !== window.location.origin
+        ) {
+          showForControl(link);
+        }
         return;
       }
 
@@ -111,8 +159,8 @@ function InteractionLoadingIndicatorContent() {
       const submitter = event.submitter;
       if (submitter instanceof HTMLElement) {
         showForControl(submitter);
-      } else {
-        showFor(650);
+      } else if (event.target instanceof HTMLElement) {
+        showForControl(event.target);
       }
     }
 
@@ -124,8 +172,19 @@ function InteractionLoadingIndicatorContent() {
       if (timeout.current) clearTimeout(timeout.current);
       observer.current?.disconnect();
     };
-  }, [showFor, showForControl]);
+  }, [showForControl, showNavigation]);
 
+  if (navigationPending) {
+    return (
+      <div
+        aria-label="Loading page"
+        className="navigation-loading-overlay"
+        role="status"
+      >
+        <PageLoadingSkeleton />
+      </div>
+    );
+  }
   if (!visible) return null;
 
   return (
@@ -134,6 +193,7 @@ function InteractionLoadingIndicatorContent() {
       aria-live="polite"
       className="interaction-loading-indicator"
       role="status"
+      style={{ top: position.top, left: position.left }}
     >
       <span aria-hidden="true" className="interaction-loading-indicator__spinner" />
       <span>Loading…</span>
