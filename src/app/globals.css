@@ -1697,22 +1697,30 @@ h6 {
   }
 
   .about-leader {
-    grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1fr);
-    min-height: 200px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .about-leader__photo,
-  .about-leader__photo img,
+  .about-leader__photo {
+    height: clamp(210px, 60vw, 270px);
+    min-height: 0;
+  }
+
+  .about-leader__photo img {
+    min-height: 0;
+    object-position: center 25%;
+  }
+
   .about-leader__placeholder {
-    min-height: 200px;
+    min-height: 0;
+    height: 100%;
   }
 
   .about-leader__copy {
-    padding: 13px;
+    padding: 18px;
   }
 
   .about-leader__copy p {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .about-values {
