@@ -238,10 +238,13 @@ export default function WeddingPlannerAdmin({
   async function saveContent() {
     setSaving("content");
     setNotice(null);
+    const contentPayload = { ...content };
+    delete contentPayload.hero_image_adjustments;
+
     try {
       const result = await weddingRequest("PATCH", {
         kind: "content",
-        ...content,
+        ...contentPayload,
       });
       reportSuccess(result, "Wedding page content saved.");
     } catch (error) {
