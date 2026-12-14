@@ -99,6 +99,17 @@ function AboutJourney({ section }: { section: AboutSection }) {
 
   return (
     <section className="about-journey">
+      {section.image_url && (
+        <AdjustedImage
+          adjustments={section.image_adjustments}
+          alt=""
+          aria-hidden="true"
+          className="about-journey__background"
+          loading="lazy"
+          sizes="100vw"
+          src={section.image_url}
+        />
+      )}
       <div className="about-section-title about-section-title--dark">
         <span aria-hidden="true" />
         <h2>{section.title}</h2>

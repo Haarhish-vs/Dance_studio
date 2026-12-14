@@ -1112,6 +1112,7 @@ h6 {
 
 .about-journey {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   background:
     radial-gradient(ellipse at center, rgb(124 71 8 / 25%), transparent 55%),
@@ -1120,7 +1121,26 @@ h6 {
   color: var(--ivory);
 }
 
+.about-journey::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(9 7 5 / 70%), rgb(9 7 5 / 58%));
+  content: "";
+}
+
+.about-journey__background {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .about-section-title {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(28px, 90px) auto minmax(28px, 90px);
   align-items: center;
@@ -1146,6 +1166,7 @@ h6 {
 
 .about-journey__content {
   position: relative;
+  z-index: 1;
   display: grid;
   max-width: 1180px;
   grid-template-columns: 1fr minmax(140px, 0.7fr) 1fr;
