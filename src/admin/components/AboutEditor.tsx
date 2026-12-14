@@ -143,6 +143,9 @@ export default function AboutEditor({
         title: definition.label,
         subtitle: "",
         description: "",
+        seo_title: null,
+        seo_description: null,
+        image_alt_text: null,
         image_url: null,
         cloudinary_public_id: null,
         is_visible: false,
@@ -476,6 +479,32 @@ export default function AboutEditor({
                           value={section.description}
                         />
                       </label>
+                      <label className="block space-y-2 text-sm text-muted">
+                        <span>SEO title</span>
+                        <input
+                          className="w-full rounded border border-border bg-background px-3 py-2 text-ivory"
+                          maxLength={160}
+                          onChange={(event) =>
+                            updateSection(section.section_key, {
+                              seo_title: event.currentTarget.value,
+                            })
+                          }
+                          value={section.seo_title ?? ""}
+                        />
+                      </label>
+                      <label className="block space-y-2 text-sm text-muted">
+                        <span>Meta description</span>
+                        <textarea
+                          className="min-h-20 w-full rounded border border-border bg-background px-3 py-2 text-ivory"
+                          maxLength={320}
+                          onChange={(event) =>
+                            updateSection(section.section_key, {
+                              seo_description: event.currentTarget.value,
+                            })
+                          }
+                          value={section.seo_description ?? ""}
+                        />
+                      </label>
                     </div>
 
                     <div className="space-y-4">
@@ -499,6 +528,19 @@ export default function AboutEditor({
                         publicId={section.cloudinary_public_id}
                         value={section.image_url}
                       />
+                      <label className="block space-y-2 text-sm text-muted">
+                        <span>Image alt text</span>
+                        <input
+                          className="w-full rounded border border-border bg-background px-3 py-2 text-ivory"
+                          maxLength={200}
+                          onChange={(event) =>
+                            updateSection(section.section_key, {
+                              image_alt_text: event.currentTarget.value,
+                            })
+                          }
+                          value={section.image_alt_text ?? ""}
+                        />
+                      </label>
                       {section.image_url && (
                         <button
                           className="text-sm text-red-300 hover:text-red-200"

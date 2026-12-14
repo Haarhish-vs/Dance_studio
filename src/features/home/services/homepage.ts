@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { executeSupabaseQuery } from "@/lib/supabase/query";
 import { getImageAdjustmentMap } from "@/lib/images/adjustment-data";
@@ -24,6 +25,7 @@ export type HomepageService = {
   name: string;
   short_description: string;
   cover_image_url: string | null;
+  cover_image_alt: string | null;
   cloudinary_public_id: string | null;
   image_adjustments?: ImageAdjustment | null;
   is_published: boolean;
@@ -47,6 +49,9 @@ export type HomepageData = {
     title: string;
     subtitle: string;
     description: string;
+    seo_title: string | null;
+    seo_description: string | null;
+    image_alt_text: string | null;
     button_text: string;
     button_link: string;
     image_url: string | null;
@@ -59,6 +64,9 @@ export type HomepageData = {
     title: string;
     subtitle: string;
     description: string;
+    seo_title: string | null;
+    seo_description: string | null;
+    image_alt_text: string | null;
     image_url: string | null;
     cloudinary_public_id: string | null;
     image_adjustments?: ImageAdjustment | null;
@@ -76,6 +84,7 @@ function mapService(
     | "name"
     | "short_description"
     | "cover_image_url"
+    | "cover_image_alt"
     | "cloudinary_public_id"
     | "is_published"
     | "sort_order"
@@ -88,6 +97,7 @@ function mapService(
     name: row.name,
     short_description: row.short_description ?? "",
     cover_image_url: row.cover_image_url,
+    cover_image_alt: row.cover_image_alt,
     cloudinary_public_id: row.cloudinary_public_id,
     image_adjustments: imageAdjustments,
     is_published: row.is_published ?? false,
@@ -120,7 +130,7 @@ function mapLeader(
   };
 }
 
-export async function getHomepageData(): Promise<HomepageData> {
+const loadHomepageData = cache(async (): Promise<HomepageData> => {
   const supabase = createAdminClient();
   const coreServiceSlugs = CORE_SERVICE_DEFAULTS.map((service) => service.slug);
 
@@ -129,7 +139,7 @@ export async function getHomepageData(): Promise<HomepageData> {
       supabase
         .from("homepage_banners")
         .select(
-          "id, title, subtitle, description, button_text, button_link, image_url, cloudinary_public_id, is_active, sort_order",
+          "id, title, subtitle, description, seo_title, seo_description, image_alt_text, button_text, button_link, image_url, cloudinary_public_id, is_active, sort_order",
         )
         .order("sort_order", { ascending: true })
         .limit(1),
@@ -138,7 +148,7 @@ export async function getHomepageData(): Promise<HomepageData> {
       supabase
         .from("homepage_sections")
         .select(
-          "id, section_key, title, subtitle, description, image_url, cloudinary_public_id, is_visible, sort_order",
+          "id, section_key, title, subtitle, description, seo_title, seo_description, image_alt_text, image_url, cloudinary_public_id, is_visible, sort_order",
         )
         .eq("section_key", "about")
         .order("sort_order", { ascending: true })
@@ -171,7 +181,7 @@ export async function getHomepageData(): Promise<HomepageData> {
         supabase
           .from("services")
           .select(
-            "id, slug, name, short_description, cover_image_url, cloudinary_public_id, is_featured, is_published, sort_order",
+            "id, slug, name, short_description, cover_image_url, cover_image_alt, cloudinary_public_id, is_featured, is_published, sort_order",
           )
           .eq("category_id", serviceCategory.id)
           .in("slug", coreServiceSlugs)
@@ -209,6 +219,9 @@ export async function getHomepageData(): Promise<HomepageData> {
           subtitle: aboutSection.subtitle ?? "",
           description:
             aboutSection.description ?? DEFAULT_ABOUT_CONTENT.description,
+          seo_title: aboutSection.seo_title,
+          seo_description: aboutSection.seo_description,
+          image_alt_text: aboutSection.image_alt_text,
           image_url: aboutSection.image_url,
           cloudinary_public_id: aboutSection.cloudinary_public_id,
           image_adjustments: getImageAdjustment(
@@ -223,6 +236,9 @@ export async function getHomepageData(): Promise<HomepageData> {
         ...DEFAULT_ABOUT_CONTENT,
         image_url: null,
         cloudinary_public_id: null,
+        seo_title: null,
+        seo_description: null,
+        image_alt_text: null,
         image_adjustments: null,
         is_visible: true,
       };
@@ -243,6 +259,7 @@ export async function getHomepageData(): Promise<HomepageData> {
     !serviceCategory
       ? CORE_SERVICE_DEFAULTS.map((service) => ({
           ...service,
+        cover_image_alt: null,
           image_adjustments: null,
         }))
       : publishedServices;
@@ -286,6 +303,9 @@ export async function getHomepageData(): Promise<HomepageData> {
           title: banner.title,
           subtitle: banner.subtitle ?? "",
           description: banner.description ?? "",
+          seo_title: banner.seo_title,
+          seo_description: banner.seo_description,
+          image_alt_text: banner.image_alt_text,
           button_text: banner.button_text ?? DEFAULT_HERO_CONTENT.button_text,
           button_link:
             banner.button_link ?? DEFAULT_HERO_CONTENT.button_link,
@@ -302,6 +322,9 @@ export async function getHomepageData(): Promise<HomepageData> {
           ...DEFAULT_HERO_CONTENT,
           image_url: null,
           cloudinary_public_id: null,
+          seo_title: null,
+          seo_description: null,
+          image_alt_text: null,
           image_adjustments: null,
           is_active: true,
         },
@@ -309,4 +332,8 @@ export async function getHomepageData(): Promise<HomepageData> {
     services: homepageServices,
     leaders: homepageLeaders,
   };
+});
+
+export function getHomepageData() {
+  return loadHomepageData();
 }

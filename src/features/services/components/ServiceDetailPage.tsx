@@ -78,6 +78,11 @@ export default function ServiceDetailPage({
     service.images.find((item) => item.is_primary)?.image_url ??
     service.images[0]?.image_url ??
     null;
+  const imageAlt = service.cover_image_url
+    ? service.cover_image_alt || service.name
+    : service.images.find((item) => item.is_primary)?.alt_text ||
+      service.images[0]?.alt_text ||
+      service.name;
   const learningPoints = serviceLearningItems(service.learning_details);
 
   return (
@@ -135,7 +140,7 @@ export default function ServiceDetailPage({
                     service.images.find((item) => item.is_primary)?.image_adjustments ??
                     service.image_adjustments
                   }
-                  alt={service.name}
+                  alt={imageAlt}
                   priority
                   sizes="(max-width: 640px) 100vw, 50vw"
                   src={image}
@@ -156,7 +161,7 @@ export default function ServiceDetailPage({
               {service.about_image_url ? (
                 <AdjustedImage
                   adjustments={service.about_image_adjustments}
-                  alt={`${service.name} class`}
+                  alt={service.about_image_alt || `${service.name} class`}
                   src={service.about_image_url}
                 />
               ) : (

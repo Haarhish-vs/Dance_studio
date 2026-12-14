@@ -1,10 +1,12 @@
 import ContactPage from "@/features/contact/components/ContactPage";
+import { createPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Contact Sri Abinayas | Dance, Culture & Arts",
+export const metadata = createPageMetadata({
+  title: "Contact",
   description:
-    "Contact Sri Abinayas for information about dance, music, costume rental and event services.",
-};
+    "Get in touch with Sri Abinayas to ask about classes, costumes and event services.",
+  path: "/contact",
+});
 
 export default function ContactRoute() {
   return <ContactPage />;

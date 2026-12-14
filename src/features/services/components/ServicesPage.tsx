@@ -45,6 +45,11 @@ function ServiceCard({ service }: { service: ServiceItem }) {
   const Icon =
     serviceIcons[service.slug as keyof typeof serviceIcons] ?? Sparkles;
   const image = getServiceImage(service);
+  const imageAlt =
+    service.images.find((item) => item.is_primary)?.alt_text ||
+    (service.cover_image_url ? service.cover_image_alt : null) ||
+    service.images[0]?.alt_text ||
+    service.name;
 
   return (
     <Link
@@ -59,7 +64,7 @@ function ServiceCard({ service }: { service: ServiceItem }) {
               service.images.find((item) => item.is_primary)?.image_adjustments ??
               service.image_adjustments
             }
-            alt={service.name}
+            alt={imageAlt}
             loading="lazy"
             src={image}
           />

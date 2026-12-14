@@ -58,22 +58,25 @@ export type CostumeImage = Pick<
   image_adjustments?: ImageAdjustment | null;
 };
 
-export type CostumeItem = Pick<
-  CostumeRow,
-  | "id"
-  | "category_id"
-  | "name"
-  | "slug"
-  | "description"
-  | "age_group"
-  | "gender"
-  | "availability_status"
-  | "cover_image_url"
-  | "cloudinary_public_id"
-  | "custom_fields"
-  | "is_featured"
-  | "is_published"
-  | "sort_order"
+export type CostumeItem = Omit<
+  Pick<
+    CostumeRow,
+    | "id"
+    | "category_id"
+    | "name"
+    | "slug"
+    | "description"
+    | "age_group"
+    | "gender"
+    | "availability_status"
+    | "cover_image_url"
+    | "cloudinary_public_id"
+    | "custom_fields"
+    | "is_featured"
+    | "is_published"
+    | "sort_order"
+  >,
+  "custom_fields"
 > & {
   category_name: string;
   category_slug: string;

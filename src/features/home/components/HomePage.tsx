@@ -48,7 +48,7 @@ function ServiceCard({ service }: { service: HomepageService }) {
         {service.cover_image_url ? (
           <AdjustedImage
             adjustments={service.image_adjustments}
-            alt={service.name}
+            alt={service.cover_image_alt || service.name}
             loading="lazy"
             src={service.cover_image_url}
           />
@@ -159,7 +159,7 @@ export default function HomePage({ data }: { data: HomepageData }) {
               {data.about.image_url ? (
                 <AdjustedImage
                   adjustments={data.about.image_adjustments}
-                  alt={data.about.title}
+                  alt={data.about.image_alt_text || data.about.title}
                   loading="lazy"
                   src={data.about.image_url}
                 />

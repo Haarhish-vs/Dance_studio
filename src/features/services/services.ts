@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { executeSupabaseQuery } from "@/lib/supabase/query";
 import { getImageAdjustmentMap } from "@/lib/images/adjustment-data";
@@ -27,7 +28,7 @@ type AchievementImageRow =
 const CATEGORY_COLUMNS =
   "id, name, slug, description, image_url, cloudinary_public_id, is_active, sort_order";
 const SERVICE_COLUMNS =
-  "id, category_id, name, slug, short_description, hero_description, description, learning_details, feature_highlights, benefits, cover_image_url, cloudinary_public_id, about_image_url, about_cloudinary_public_id, is_featured, is_published, sort_order";
+  "id, category_id, name, slug, short_description, hero_description, description, learning_details, feature_highlights, benefits, seo_title, seo_description, cover_image_url, cover_image_alt, cloudinary_public_id, about_image_url, about_image_alt, about_cloudinary_public_id, is_featured, is_published, sort_order";
 const IMAGE_COLUMNS =
   "id, service_id, image_url, cloudinary_public_id, alt_text, is_primary, sort_order";
 const ACHIEVEMENT_COLUMNS =
@@ -133,9 +134,13 @@ function mapService(
         )
       : [],
     benefits: row.benefits ?? [],
+    seo_title: row.seo_title,
+    seo_description: row.seo_description,
     cover_image_url: row.cover_image_url,
+    cover_image_alt: row.cover_image_alt,
     cloudinary_public_id: row.cloudinary_public_id,
     about_image_url: row.about_image_url,
+    about_image_alt: row.about_image_alt,
     about_cloudinary_public_id: row.about_cloudinary_public_id,
     is_featured: row.is_featured ?? false,
     is_published: row.is_published ?? false,
@@ -365,22 +370,24 @@ async function loadServices(
   };
 }
 
+const getPublishedServicesPageData = cache(() => loadServices(false));
+
 export function getServicesPageData() {
-  return loadServices(false);
+  return getPublishedServicesPageData();
 }
 
 export function getServicesEditorData() {
   return loadServices(true);
 }
 
-export async function getServiceBySlug(slug: string) {
+export const getServiceBySlug = cache(async (slug: string) => {
   const data = await getServicesPageData();
   return (
     data.services.find((service) => service.slug === slug) ?? null
   );
-}
+});
 
-export async function getServiceCategoryBySlug(slug: string) {
+export const getServiceCategoryBySlug = cache(async (slug: string) => {
   const data = await getServicesPageData();
   const category = data.categories.find(
     (item) => item.slug === slug && item.slug !== "homepage",
@@ -393,7 +400,7 @@ export async function getServiceCategoryBySlug(slug: string) {
       (service) => service.category_id === category.id,
     ),
   };
-}
+});
 
 export async function getServicesCategorySummary() {
   const data = await getServicesPageData();

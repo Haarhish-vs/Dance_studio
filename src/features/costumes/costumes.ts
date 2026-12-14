@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import {
   isCostumeCollectionType,
   parseCostumeCustomFields,
@@ -232,19 +233,20 @@ async function loadCostumeData(
   return { categories: categoriesWithAdjustments, costumes };
 }
 
-export async function getCostumeCollectionData(
-  collectionType: CostumeCollectionType,
-): Promise<CostumeCollectionData> {
-  return loadCostumeData(collectionType, false);
-}
+export const getCostumeCollectionData = cache(
+  (collectionType: CostumeCollectionType): Promise<CostumeCollectionData> =>
+    loadCostumeData(collectionType, false),
+);
 
-export async function getCostumeBySlug(
-  collectionType: CostumeCollectionType,
-  slug: string,
-) {
-  const data = await getCostumeCollectionData(collectionType);
-  return data.costumes.find((costume) => costume.slug === slug) ?? null;
-}
+export const getCostumeBySlug = cache(
+  async (
+    collectionType: CostumeCollectionType,
+    slug: string,
+  ): Promise<CostumeItem | null> => {
+    const data = await getCostumeCollectionData(collectionType);
+    return data.costumes.find((costume) => costume.slug === slug) ?? null;
+  },
+);
 
 function mapEnquiry(
   row: EnquiryRow,

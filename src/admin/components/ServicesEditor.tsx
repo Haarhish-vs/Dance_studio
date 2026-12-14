@@ -459,9 +459,13 @@ export default function ServicesEditor({
         learning_details: "",
         feature_highlights: [],
         benefits: [],
+        seo_title: "",
+        seo_description: "",
         cover_image_url: null,
+        cover_image_alt: "",
         cloudinary_public_id: null,
         about_image_url: null,
+        about_image_alt: "",
         about_cloudinary_public_id: null,
         is_featured: false,
         is_published: false,
@@ -538,9 +542,13 @@ export default function ServicesEditor({
       learning_details: service.learning_details ?? "",
       feature_highlights: service.feature_highlights,
       benefits: service.benefits,
+      seo_title: service.seo_title ?? "",
+      seo_description: service.seo_description ?? "",
       cover_image_url: service.cover_image_url,
+      cover_image_alt: service.cover_image_alt ?? "",
       cloudinary_public_id: service.cloudinary_public_id,
       about_image_url: service.about_image_url,
+      about_image_alt: service.about_image_alt ?? "",
       about_cloudinary_public_id: service.about_cloudinary_public_id,
       is_published: service.is_published,
       sort_order: service.sort_order,
@@ -988,6 +996,33 @@ export default function ServicesEditor({
                             value={service.benefits.join("\n")}
                           />
                         </label>
+                        <label className="grid gap-2 text-sm text-muted md:col-span-2">
+                          SEO title
+                          <input
+                            className="rounded border border-border bg-background px-3 py-2 text-ivory"
+                            maxLength={160}
+                            onChange={(event) =>
+                              updateService(service.clientKey, {
+                                seo_title: event.currentTarget.value,
+                              })
+                            }
+                            placeholder={`${service.name || "Service"} | Sri Abinayas`}
+                            value={service.seo_title ?? ""}
+                          />
+                        </label>
+                        <label className="grid gap-2 text-sm text-muted md:col-span-2">
+                          Meta description
+                          <textarea
+                            className="min-h-20 rounded border border-border bg-background px-3 py-2 text-ivory"
+                            maxLength={320}
+                            onChange={(event) =>
+                              updateService(service.clientKey, {
+                                seo_description: event.currentTarget.value,
+                              })
+                            }
+                            value={service.seo_description ?? ""}
+                          />
+                        </label>
                         <label className="grid w-32 gap-2 text-sm text-muted">
                           Display order
                           <input
@@ -1020,6 +1055,19 @@ export default function ServicesEditor({
                           publicId={service.cloudinary_public_id}
                           value={service.cover_image_url}
                         />
+                        <label className="grid gap-2 text-sm text-muted">
+                          Card cover image alt text
+                          <input
+                            className="rounded border border-border bg-background px-3 py-2 text-ivory"
+                            maxLength={200}
+                            onChange={(event) =>
+                              updateService(service.clientKey, {
+                                cover_image_alt: event.currentTarget.value,
+                              })
+                            }
+                            value={service.cover_image_alt ?? ""}
+                          />
+                        </label>
                         {service.cover_image_url && (
                           <button
                             className="text-sm text-red-300 hover:text-red-200"
@@ -1048,6 +1096,19 @@ export default function ServicesEditor({
                           publicId={service.about_cloudinary_public_id}
                           value={service.about_image_url}
                         />
+                        <label className="grid gap-2 text-sm text-muted">
+                          About image alt text
+                          <input
+                            className="rounded border border-border bg-background px-3 py-2 text-ivory"
+                            maxLength={200}
+                            onChange={(event) =>
+                              updateService(service.clientKey, {
+                                about_image_alt: event.currentTarget.value,
+                              })
+                            }
+                            value={service.about_image_alt ?? ""}
+                          />
+                        </label>
                         {service.about_image_url && (
                           <button
                             className="text-sm text-red-300 hover:text-red-200"

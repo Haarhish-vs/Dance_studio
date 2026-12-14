@@ -202,28 +202,28 @@ isOneToOne: false
                   ]
                 },"homepage_banners": {
                   Row: {
-                    "button_link": string | null,"button_text": string | null,"cloudinary_public_id": string | null,"created_at": string | null,"description": string | null,"id": string,"image_url": string | null,"is_active": boolean | null,"sort_order": number | null,"subtitle": string | null,"title": string,"updated_at": string | null
+                    "button_link": string | null,"button_text": string | null,"cloudinary_public_id": string | null,"created_at": string | null,"description": string | null,"id": string,"image_alt_text": string | null,"image_url": string | null,"is_active": boolean | null,"seo_description": string | null,"seo_title": string | null,"sort_order": number | null,"subtitle": string | null,"title": string,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "button_link"?: string | null,"button_text"?: string | null,"cloudinary_public_id"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"image_url"?: string | null,"is_active"?: boolean | null,"sort_order"?: number | null,"subtitle"?: string | null,"title": string,"updated_at"?: string | null
+                    "button_link"?: string | null,"button_text"?: string | null,"cloudinary_public_id"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"image_alt_text"?: string | null,"image_url"?: string | null,"is_active"?: boolean | null,"seo_description"?: string | null,"seo_title"?: string | null,"sort_order"?: number | null,"subtitle"?: string | null,"title": string,"updated_at"?: string | null
                   }
                   Update: {
-                    "button_link"?: string | null,"button_text"?: string | null,"cloudinary_public_id"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"image_url"?: string | null,"is_active"?: boolean | null,"sort_order"?: number | null,"subtitle"?: string | null,"title"?: string,"updated_at"?: string | null
+                    "button_link"?: string | null,"button_text"?: string | null,"cloudinary_public_id"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"image_alt_text"?: string | null,"image_url"?: string | null,"is_active"?: boolean | null,"seo_description"?: string | null,"seo_title"?: string | null,"sort_order"?: number | null,"subtitle"?: string | null,"title"?: string,"updated_at"?: string | null
                   }
                   Relationships: [
                     
                   ]
                 },"homepage_sections": {
                   Row: {
-                    "cloudinary_public_id": string | null,"created_at": string | null,"description": string | null,"id": string,"image_url": string | null,"is_visible": boolean | null,"section_key": string,"sort_order": number | null,"subtitle": string | null,"title": string | null,"updated_at": string | null
+                    "cloudinary_public_id": string | null,"created_at": string | null,"description": string | null,"id": string,"image_alt_text": string | null,"image_url": string | null,"is_visible": boolean | null,"section_key": string,"seo_description": string | null,"seo_title": string | null,"sort_order": number | null,"subtitle": string | null,"title": string | null,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cloudinary_public_id"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"image_url"?: string | null,"is_visible"?: boolean | null,"section_key": string,"sort_order"?: number | null,"subtitle"?: string | null,"title"?: string | null,"updated_at"?: string | null
+                    "cloudinary_public_id"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"image_alt_text"?: string | null,"image_url"?: string | null,"is_visible"?: boolean | null,"section_key": string,"seo_description"?: string | null,"seo_title"?: string | null,"sort_order"?: number | null,"subtitle"?: string | null,"title"?: string | null,"updated_at"?: string | null
                   }
                   Update: {
-                    "cloudinary_public_id"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"image_url"?: string | null,"is_visible"?: boolean | null,"section_key"?: string,"sort_order"?: number | null,"subtitle"?: string | null,"title"?: string | null,"updated_at"?: string | null
+                    "cloudinary_public_id"?: string | null,"created_at"?: string | null,"description"?: string | null,"id"?: string,"image_alt_text"?: string | null,"image_url"?: string | null,"is_visible"?: boolean | null,"section_key"?: string,"seo_description"?: string | null,"seo_title"?: string | null,"sort_order"?: number | null,"subtitle"?: string | null,"title"?: string | null,"updated_at"?: string | null
                   }
                   Relationships: [
                     
@@ -292,14 +292,14 @@ isOneToOne: false
                   ]
                 },"services": {
                   Row: {
-                    "about_cloudinary_public_id": string | null,"about_image_url": string | null,"benefits": (string)[],"category_id": string,"cloudinary_public_id": string | null,"cover_image_url": string | null,"created_at": string | null,"description": string | null,"feature_highlights": NonNullable<Json>,"hero_description": string | null,"id": string,"is_featured": boolean | null,"is_published": boolean | null,"learning_details": string | null,"name": string,"short_description": string | null,"slug": string,"sort_order": number | null,"updated_at": string | null
+                    "about_cloudinary_public_id": string | null,"about_image_alt": string | null,"about_image_url": string | null,"benefits": (string)[],"category_id": string,"cloudinary_public_id": string | null,"cover_image_alt": string | null,"cover_image_url": string | null,"created_at": string | null,"description": string | null,"feature_highlights": NonNullable<Json>,"hero_description": string | null,"id": string,"is_featured": boolean | null,"is_published": boolean | null,"learning_details": string | null,"name": string,"seo_description": string | null,"seo_title": string | null,"short_description": string | null,"slug": string,"sort_order": number | null,"updated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "about_cloudinary_public_id"?: string | null,"about_image_url"?: string | null,"benefits"?: (string)[],"category_id": string,"cloudinary_public_id"?: string | null,"cover_image_url"?: string | null,"created_at"?: string | null,"description"?: string | null,"feature_highlights"?: NonNullable<Json>,"hero_description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"learning_details"?: string | null,"name": string,"short_description"?: string | null,"slug": string,"sort_order"?: number | null,"updated_at"?: string | null
+                    "about_cloudinary_public_id"?: string | null,"about_image_alt"?: string | null,"about_image_url"?: string | null,"benefits"?: (string)[],"category_id": string,"cloudinary_public_id"?: string | null,"cover_image_alt"?: string | null,"cover_image_url"?: string | null,"created_at"?: string | null,"description"?: string | null,"feature_highlights"?: NonNullable<Json>,"hero_description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"learning_details"?: string | null,"name": string,"seo_description"?: string | null,"seo_title"?: string | null,"short_description"?: string | null,"slug": string,"sort_order"?: number | null,"updated_at"?: string | null
                   }
                   Update: {
-                    "about_cloudinary_public_id"?: string | null,"about_image_url"?: string | null,"benefits"?: (string)[],"category_id"?: string,"cloudinary_public_id"?: string | null,"cover_image_url"?: string | null,"created_at"?: string | null,"description"?: string | null,"feature_highlights"?: NonNullable<Json>,"hero_description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"learning_details"?: string | null,"name"?: string,"short_description"?: string | null,"slug"?: string,"sort_order"?: number | null,"updated_at"?: string | null
+                    "about_cloudinary_public_id"?: string | null,"about_image_alt"?: string | null,"about_image_url"?: string | null,"benefits"?: (string)[],"category_id"?: string,"cloudinary_public_id"?: string | null,"cover_image_alt"?: string | null,"cover_image_url"?: string | null,"created_at"?: string | null,"description"?: string | null,"feature_highlights"?: NonNullable<Json>,"hero_description"?: string | null,"id"?: string,"is_featured"?: boolean | null,"is_published"?: boolean | null,"learning_details"?: string | null,"name"?: string,"seo_description"?: string | null,"seo_title"?: string | null,"short_description"?: string | null,"slug"?: string,"sort_order"?: number | null,"updated_at"?: string | null
                   }
                   Relationships: [
                     {

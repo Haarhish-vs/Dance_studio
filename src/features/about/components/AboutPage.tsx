@@ -62,7 +62,7 @@ function AboutIntro({ section }: { section: AboutSection }) {
         {section.image_url ? (
           <AdjustedImage
             adjustments={section.image_adjustments}
-            alt={section.title ?? "Sri Abinayas"}
+            alt={section.image_alt_text || section.title || "Sri Abinayas"}
             src={section.image_url}
           />
         ) : (

@@ -22,7 +22,7 @@ export default async function AdminHomepagePage() {
       supabase
         .from("homepage_banners")
         .select(
-          "id, title, subtitle, description, button_text, button_link, image_url, cloudinary_public_id, is_active, sort_order",
+          "id, title, subtitle, description, seo_title, seo_description, image_alt_text, button_text, button_link, image_url, cloudinary_public_id, is_active, sort_order",
         )
         .order("sort_order", { ascending: true })
         .limit(1),
@@ -31,7 +31,7 @@ export default async function AdminHomepagePage() {
       supabase
         .from("homepage_sections")
         .select(
-          "id, section_key, title, subtitle, description, image_url, cloudinary_public_id, is_visible, sort_order",
+          "id, section_key, title, subtitle, description, seo_title, seo_description, image_alt_text, image_url, cloudinary_public_id, is_visible, sort_order",
         )
         .eq("section_key", "about")
         .order("sort_order", { ascending: true })
@@ -64,7 +64,7 @@ export default async function AdminHomepagePage() {
         supabase
           .from("services")
           .select(
-            "id, slug, name, short_description, cover_image_url, cloudinary_public_id, is_featured, is_published, sort_order",
+            "id, slug, name, short_description, cover_image_url, cover_image_alt, cloudinary_public_id, is_featured, is_published, sort_order",
           )
           .eq("category_id", serviceCategory.id)
           .in("slug", serviceSlugs)
@@ -93,6 +93,9 @@ export default async function AdminHomepagePage() {
           title: heroRow.title,
           subtitle: heroRow.subtitle ?? "",
           description: heroRow.description ?? "",
+          seo_title: heroRow.seo_title,
+          seo_description: heroRow.seo_description,
+          image_alt_text: heroRow.image_alt_text,
           button_text: heroRow.button_text ?? DEFAULT_HERO_CONTENT.button_text,
           button_link:
             heroRow.button_link ?? DEFAULT_HERO_CONTENT.button_link,
@@ -104,6 +107,9 @@ export default async function AdminHomepagePage() {
           ...DEFAULT_HERO_CONTENT,
           image_url: null,
           cloudinary_public_id: null,
+          seo_title: null,
+          seo_description: null,
+          image_alt_text: null,
           is_active: true,
         },
     about: aboutRow
@@ -113,6 +119,9 @@ export default async function AdminHomepagePage() {
           subtitle: aboutRow.subtitle ?? "",
           description:
             aboutRow.description ?? DEFAULT_ABOUT_CONTENT.description,
+          seo_title: aboutRow.seo_title,
+          seo_description: aboutRow.seo_description,
+          image_alt_text: aboutRow.image_alt_text,
           image_url: aboutRow.image_url,
           cloudinary_public_id: aboutRow.cloudinary_public_id,
           is_visible: aboutRow.is_visible ?? false,
@@ -121,6 +130,9 @@ export default async function AdminHomepagePage() {
           ...DEFAULT_ABOUT_CONTENT,
           image_url: null,
           cloudinary_public_id: null,
+          seo_title: null,
+          seo_description: null,
+          image_alt_text: null,
           is_visible: true,
         },
     services: CORE_SERVICE_DEFAULTS.map((service) => {
@@ -133,11 +145,12 @@ export default async function AdminHomepagePage() {
             name: row.name,
             short_description: row.short_description ?? "",
             cover_image_url: row.cover_image_url,
+            cover_image_alt: row.cover_image_alt,
             cloudinary_public_id: row.cloudinary_public_id,
             is_published: row.is_published ?? false,
             sort_order: row.sort_order ?? service.sort_order,
           }
-        : { ...service };
+        : { ...service, cover_image_alt: null };
     }),
     leaders: LEADERSHIP_ROLES.map((designation, index) => {
       const row = leaderRows.find(

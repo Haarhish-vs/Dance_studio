@@ -283,6 +283,39 @@ export default function HomepageEditor({
               />
             </div>
             <label className="grid gap-2 text-sm">
+              SEO title
+              <input
+                className="rounded-md border border-border bg-background px-3 py-2 text-text"
+                maxLength={160}
+                onChange={(event) =>
+                  updateHero("seo_title", event.currentTarget.value)
+                }
+                value={data.hero.seo_title ?? ""}
+              />
+            </label>
+            <label className="grid gap-2 text-sm">
+              Hero image alt text
+              <input
+                className="rounded-md border border-border bg-background px-3 py-2 text-text"
+                maxLength={200}
+                onChange={(event) =>
+                  updateHero("image_alt_text", event.currentTarget.value)
+                }
+                value={data.hero.image_alt_text ?? ""}
+              />
+            </label>
+            <label className="grid gap-2 text-sm md:col-span-2">
+              Meta description
+              <textarea
+                className="min-h-20 rounded-md border border-border bg-background px-3 py-2 text-text"
+                maxLength={320}
+                onChange={(event) =>
+                  updateHero("seo_description", event.currentTarget.value)
+                }
+                value={data.hero.seo_description ?? ""}
+              />
+            </label>
+            <label className="grid gap-2 text-sm">
               Call-to-action label
               <input
                 className="rounded-md border border-border bg-background px-3 py-2 text-text"
@@ -389,6 +422,28 @@ export default function HomepageEditor({
                   value={data.about.description}
                 />
               </label>
+              <label className="grid gap-2 text-sm">
+                SEO title
+                <input
+                  className="rounded-md border border-border bg-background px-3 py-2 text-text"
+                  maxLength={160}
+                  onChange={(event) =>
+                    updateAbout("seo_title", event.currentTarget.value)
+                  }
+                  value={data.about.seo_title ?? ""}
+                />
+              </label>
+              <label className="grid gap-2 text-sm">
+                Meta description
+                <textarea
+                  className="min-h-20 rounded-md border border-border bg-background px-3 py-2 text-text"
+                  maxLength={320}
+                  onChange={(event) =>
+                    updateAbout("seo_description", event.currentTarget.value)
+                  }
+                  value={data.about.seo_description ?? ""}
+                />
+              </label>
               <label className="flex items-center gap-3 text-sm text-ivory">
                 <input
                   checked={data.about.is_visible}
@@ -413,6 +468,17 @@ export default function HomepageEditor({
               publicId={data.about.cloudinary_public_id}
               value={data.about.image_url}
             />
+            <label className="grid gap-2 text-sm">
+              About image alt text
+              <input
+                className="rounded-md border border-border bg-background px-3 py-2 text-text"
+                maxLength={200}
+                onChange={(event) =>
+                  updateAbout("image_alt_text", event.currentTarget.value)
+                }
+                value={data.about.image_alt_text ?? ""}
+              />
+            </label>
             <button
               className="inline-flex w-fit items-center gap-2 rounded-md bg-accent px-4 py-2 font-semibold text-black disabled:opacity-60 md:col-span-2"
               disabled={saving === "about"}
@@ -629,6 +695,19 @@ export default function HomepageEditor({
                     publicId={service.cloudinary_public_id}
                     value={service.cover_image_url}
                   />
+                  <label className="grid gap-2 text-sm sm:col-span-2">
+                    Service image alt text
+                    <input
+                      className="rounded-md border border-border bg-background px-3 py-2 text-text"
+                      maxLength={200}
+                      onChange={(event) =>
+                        updateService(service.slug, {
+                          cover_image_alt: event.currentTarget.value,
+                        })
+                      }
+                      value={service.cover_image_alt ?? ""}
+                    />
+                  </label>
                 </form>
               );
             })}

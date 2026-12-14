@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import {
   ABOUT_LEADERSHIP_ROLES,
   ABOUT_SECTION_DEFINITIONS,
@@ -28,7 +29,10 @@ export type AboutSection = Omit<
     | "title"
     | "subtitle"
     | "description"
+    | "seo_title"
+    | "seo_description"
     | "image_url"
+    | "image_alt_text"
     | "cloudinary_public_id"
     | "is_visible"
     | "sort_order"
@@ -76,7 +80,7 @@ async function getAboutRows(): Promise<AboutPageData> {
       supabase
         .from("homepage_sections")
         .select(
-          "id, section_key, title, subtitle, description, image_url, cloudinary_public_id, is_visible, sort_order",
+          "id, section_key, title, subtitle, description, seo_title, seo_description, image_alt_text, image_url, cloudinary_public_id, is_visible, sort_order",
         )
         .in("section_key", sectionKeys)
         .order("sort_order", { ascending: true }),
@@ -142,13 +146,17 @@ async function getAboutRows(): Promise<AboutPageData> {
   };
 }
 
-export async function getAboutPageData(): Promise<AboutPageData> {
+const loadAboutPageData = cache(async (): Promise<AboutPageData> => {
   const data = await getAboutRows();
 
   return {
     sections: data.sections.filter((section) => section.is_visible),
     leaders: data.leaders.filter((leader) => leader.is_active),
   };
+});
+
+export function getAboutPageData() {
+  return loadAboutPageData();
 }
 
 export async function getAboutEditorData(): Promise<AboutPageData> {

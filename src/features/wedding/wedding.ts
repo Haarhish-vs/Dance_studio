@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { executeSupabaseQuery } from "@/lib/supabase/query";
 import { getImageAdjustmentMap } from "@/lib/images/adjustment-data";
@@ -32,9 +33,9 @@ const IMAGE_COLUMNS =
 const HIGHLIGHT_COLUMNS =
   "id, image_url, cloudinary_public_id, alt_text, caption, sort_order, is_published";
 
-export async function getWeddingPlannerData(
+const loadWeddingPlannerData = cache(async (
   includeUnpublished = false,
-): Promise<WeddingPlannerData> {
+): Promise<WeddingPlannerData> => {
   const supabase = createAdminClient();
   const [contentRow, categoryRows, allServiceRows, allHighlightRows] =
     await Promise.all([
@@ -122,6 +123,7 @@ export async function getWeddingPlannerData(
     images.push(image);
     imagesByService.set(image.wedding_service_id, images);
   }
+
   const categoriesById = new Map(
     categories.map((category) => [category.id, category.name]),
   );
@@ -190,4 +192,8 @@ export async function getWeddingPlannerData(
         ),
       })),
   };
+});
+
+export function getWeddingPlannerData(includeUnpublished = false) {
+  return loadWeddingPlannerData(includeUnpublished);
 }

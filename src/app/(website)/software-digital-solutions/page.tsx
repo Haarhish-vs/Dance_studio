@@ -1,18 +1,33 @@
 import { ArrowUpRight, Code2, MonitorSmartphone, Smartphone } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import StructuredData from "@/components/seo/StructuredData";
 import AdjustedImage from "@/components/shared/AdjustedImage";
 import { getDeveloperProfile } from "@/features/developer/services/developer";
 import { getServiceBySlug } from "@/features/services/services";
+import { getBusinessIdentity } from "@/lib/seo/business";
+import { createPageMetadata } from "@/lib/seo/metadata";
 import { createWhatsAppUrl } from "@/lib/whatsapp/message";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Software & Digital Solutions | Sri Abinayas",
-  description:
-    "Website development, mobile app development, and custom software solutions by Sri Abinayas.",
-};
+export async function generateMetadata() {
+  const service = await getServiceBySlug("software-digital-solutions");
+  return createPageMetadata({
+    title:
+      service?.seo_title ||
+      service?.name ||
+      "Software & Digital Solutions",
+    description:
+      service?.seo_description ||
+      service?.short_description ||
+      service?.hero_description ||
+      "Website development, mobile app development and custom software solutions.",
+    path: "/software-digital-solutions",
+    image: service?.cover_image_url,
+    imageAlt: service?.cover_image_alt || service?.name,
+  });
+}
 
 const defaultOfferings = [
   "Website Development",
@@ -21,9 +36,10 @@ const defaultOfferings = [
 ];
 
 export default async function SoftwareDigitalSolutionsPage() {
-  const [developer, service] = await Promise.all([
+  const [developer, service, business] = await Promise.all([
     getDeveloperProfile(),
     getServiceBySlug("software-digital-solutions"),
+    getBusinessIdentity(),
   ]);
   const whatsappUrl = createWhatsAppUrl(
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
@@ -50,6 +66,49 @@ export default async function SoftwareDigitalSolutionsPage() {
 
   return (
     <>
+      {service && (
+        <>
+          <StructuredData
+            data={{
+              "@context": "https://schema.org",
+              "@type": "Service",
+              name: service.name,
+              description:
+                service.seo_description ||
+                service.short_description ||
+                service.description ||
+                service.name,
+              provider: {
+                "@type": "Organization",
+                name: business.name,
+                url: business.url,
+              },
+              url: new URL("/software-digital-solutions", business.url).toString(),
+              ...(service.cover_image_url
+                ? { image: service.cover_image_url }
+                : {}),
+            }}
+          />
+          <StructuredData
+            data={{
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { name: "Home", item: new URL("/", business.url).toString() },
+                { name: "Services", item: new URL("/services", business.url).toString() },
+                {
+                  name: service.name,
+                  item: new URL("/software-digital-solutions", business.url).toString(),
+                },
+              ].map((item, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                ...item,
+              })),
+            }}
+          />
+        </>
+      )}
       <Navbar activePage="services" />
       <main className="software-page">
         <section className="software-hero">

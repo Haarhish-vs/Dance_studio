@@ -15,6 +15,11 @@ function ServiceCard({ service }: { service: ServiceItem }) {
     (service.cover_image_url ? service.image_adjustments : null) ??
     service.images[0]?.image_adjustments ??
     null;
+  const imageAlt =
+    primaryImage?.alt_text ||
+    (service.cover_image_url ? service.cover_image_alt : null) ||
+    service.images[0]?.alt_text ||
+    service.name;
   const Icon = service.slug.includes("music") || service.slug.includes("guitar")
     ? Music2
     : service.slug.includes("dance") || service.slug.includes("bharatham")
@@ -31,7 +36,7 @@ function ServiceCard({ service }: { service: ServiceItem }) {
         {imageUrl ? (
           <AdjustedImage
             adjustments={imageAdjustments ?? image?.image_adjustments}
-            alt={service.name}
+            alt={imageAlt}
             loading="lazy"
             src={imageUrl}
           />
